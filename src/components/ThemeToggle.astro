@@ -1,0 +1,50 @@
+---
+import Icon from "./Icon.astro";
+interface Props { toLight: string; toDark: string }
+const { toLight, toDark } = Astro.props;
+---
+
+<!-- Without JavaScript the page still follows prefers-color-scheme. The button keeps its space but stays invisible until the script runs, so nothing shifts. -->
+<button class="theme-toggle" type="button" data-to-light={toLight} data-to-dark={toDark} aria-label={toDark} title={toDark}>
+  <span class="theme-icon to-dark"><Icon name="Moon" size={18} /></span>
+  <span class="theme-icon to-light"><Icon name="Sun" size={18} /></span>
+</button>
+
+<script>
+  const KEY = "certael-theme";
+  const root = document.documentElement;
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const effective = () => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : media.matches ? "dark" : "light");
+
+  function sync(button: HTMLButtonElement) {
+    const dark = effective() === "dark";
+    const label = (dark ? button.dataset.toLight : button.dataset.toDark) ?? "";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.dataset.current = dark ? "dark" : "light";
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".theme-toggle")) {
+    sync(button);
+    button.addEventListener("click", () => {
+      const next = effective() === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem(KEY, next); } catch { /* storage can be unavailable; the choice then lasts for this page only */ }
+      sync(button);
+      document.dispatchEvent(new CustomEvent("certael:themechange", { detail: next }));
+    });
+    media.addEventListener("change", () => {
+      sync(button);
+      document.dispatchEvent(new CustomEvent("certael:themechange", { detail: effective() }));
+    });
+  }
+</script>
+
+<style>
+  .theme-toggle { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--ink-2); cursor: pointer; transition: color .2s var(--ease-out), background-color .2s var(--ease-out), border-color .2s var(--ease-out); }
+  .theme-toggle:not([data-current]) { visibility: hidden; }
+  .theme-toggle:hover { color: var(--ink); background: var(--raised); border-color: var(--line); }
+  .theme-toggle:active .theme-icon { transform: scale(.9); }
+  .theme-icon { grid-area: 1 / 1; display: grid; transition: transform .3s var(--ease-out), opacity .2s var(--ease-out); }
+  .theme-toggle[data-current="dark"] .to-dark, .theme-toggle[data-current="light"] .to-light { opacity: 0; transform: rotate(-30deg) scale(.7); }
+</style>

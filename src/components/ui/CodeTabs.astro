@@ -1,0 +1,112 @@
+---
+/*
+ * Code tabs with a copy button. Adapted from "Snippet" by Hayden Bleasel (Kibo UI),
+ * listed on 21st.dev (https://21st.dev/@haydenbleasel/components/snippet), MIT License.
+ * Source: https://github.com/shadcnblocks/kibo (packages/snippet/index.tsx).
+ * Kept: the header bar holding tab triggers and a copy button, check-mark feedback after copying,
+ * and one code panel per tab. Changed: Astro markup with a small script instead of React and Radix
+ * Tabs (WAI-ARIA tabs pattern, arrow keys, Home and End), the copy button is always visible instead
+ * of appearing on hover, a single tab renders as a plain label, and Certael tokens replace the
+ * shadcn theme. See THIRD_PARTY_NOTICES.md.
+ */
+import Icon from "../Icon.astro";
+
+interface Tab { label: string; code: string; language?: string }
+interface Props {
+  tabs: Tab[];
+  /** Accessible name for the tab list or the single code region. */
+  label: string;
+  class?: string;
+}
+const { tabs, label, class: className } = Astro.props;
+// Stable, page-unique ids: label slug plus a short hash of the code, so two samples with one label never collide.
+const hash = [...tabs.map((tab) => tab.code).join("\n")].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+const uid = `snippet-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${hash}`;
+const single = tabs.length === 1;
+---
+
+<div class:list={["snippet", className]} data-snippet>
+  <div class="snippet-header">
+    {single ? (
+      <p class="snippet-label"><span>{tabs[0].label}</span>{tabs[0].language && <span class="snippet-lang">{tabs[0].language}</span>}</p>
+    ) : (
+      <div class="snippet-tabs" role="tablist" aria-label={label}>
+        {tabs.map((tab, index) => (
+          <button type="button" role="tab" id={`${uid}-tab-${index}`} aria-controls={`${uid}-panel-${index}`}
+            aria-selected={index === 0 ? "true" : "false"} tabindex={index === 0 ? 0 : -1}>{tab.label}</button>
+        ))}
+      </div>
+    )}
+    <button type="button" class="snippet-copy" data-copy aria-label={`Copy ${single ? tabs[0].label : "code"}`}>
+      <span class="copy-icon"><Icon name="Copy" size={15} /></span>
+      <span class="done-icon"><Icon name="Check" size={15} /></span>
+      <span class="copy-text">Copy</span>
+    </button>
+    <span class="sr-only" aria-live="polite" data-copy-status></span>
+  </div>
+  {tabs.map((tab, index) => (
+    <pre
+      id={`${uid}-panel-${index}`}
+      role={single ? "region" : "tabpanel"}
+      aria-labelledby={single ? undefined : `${uid}-tab-${index}`}
+      aria-label={single ? label : undefined}
+      tabindex="0"
+      hidden={index !== 0}><code>{tab.code}</code></pre>
+  ))}
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-snippet]")) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>(":scope > pre")];
+    const select = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+      });
+      panels.forEach((panel, i) => { panel.hidden = i !== index; });
+      if (focus) tabs[index]?.focus();
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => select(index));
+      tab.addEventListener("keydown", (event) => {
+        const last = tabs.length - 1;
+        const next = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        select(next, true);
+      });
+    });
+    const copy = root.querySelector<HTMLButtonElement>("[data-copy]");
+    const status = root.querySelector<HTMLElement>("[data-copy-status]");
+    copy?.addEventListener("click", async () => {
+      const visible = panels.find((panel) => !panel.hidden) ?? panels[0];
+      try {
+        await navigator.clipboard.writeText(visible?.textContent ?? "");
+        copy.dataset.copied = "true";
+        if (status) status.textContent = "Copied to clipboard";
+        window.setTimeout(() => { delete copy.dataset.copied; if (status) status.textContent = ""; }, 2000);
+      } catch {
+        if (status) status.textContent = "Copy failed. Select the code and copy it manually.";
+      }
+    });
+  }
+</script>
+
+<style>
+  .snippet { min-width: 0; margin: 1.5rem 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--code-bg); }
+  .snippet-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .3rem .3rem .4rem; border-bottom: 1px solid var(--line); background: var(--raised); }
+  .snippet-tabs { display: flex; min-width: 0; flex-wrap: wrap; gap: .25rem; }
+  .snippet-tabs button { overflow-wrap: anywhere; min-height: 44px; padding: .35rem .75rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink-3); font: 500 .8125rem/1 var(--font-sans); cursor: pointer; transition: color .2s var(--ease-out), background-color .2s var(--ease-out); }
+  .snippet-tabs button:hover { color: var(--ink); }
+  .snippet-tabs button[aria-selected="true"] { border-color: var(--line); background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px var(--shadow-color); }
+  .snippet-label { display: flex; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; align-items: center; gap: .6rem; margin: 0; padding: .35rem .5rem; color: var(--ink-2); font-size: .8125rem; }
+  .snippet-lang { color: var(--ink-3); font: .75rem var(--font-mono); }
+  .snippet-copy { flex: none; display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .65rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink-3); font: 500 .8125rem/1 var(--font-sans); cursor: pointer; transition: color .2s var(--ease-out), background-color .2s var(--ease-out); }
+  .snippet-copy:hover { color: var(--ink); background: var(--surface); border-color: var(--line); }
+  .copy-icon, .done-icon { display: grid; }
+  .done-icon { display: none; color: var(--accent); }
+  .snippet-copy[data-copied] .copy-icon { display: none; }
+  .snippet-copy[data-copied] .done-icon { display: grid; }
+  .snippet pre { margin: 0; border: 0; border-radius: 0; background: transparent; }
+</style>

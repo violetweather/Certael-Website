@@ -1,0 +1,72 @@
+---
+/*
+ * Bento card. Adapted from "BentoCard" in Magic UI's Bento Grid (MIT), listed on 21st.dev.
+ * Changes from the original: the call to action is always visible (the original revealed it only on hover),
+ * the hover state is a small lift with a deeper shadow, a `visual` slot replaces the background prop,
+ * screenshot visuals sit flush with the cell edge and zoom slightly on hover,
+ * and the light and dark styles come from Certael tokens. See THIRD_PARTY_NOTICES.md.
+ */
+import Icon, { type IconName } from "../Icon.astro";
+
+interface Props {
+  name: string;
+  description: string;
+  href: string;
+  cta: string;
+  icon: IconName;
+  /** "feature" spans two columns and two rows; "wide" spans two columns. */
+  size?: "feature" | "wide" | "default";
+  tone?: "plain" | "accent";
+  /** The visual slot holds a screenshot that sits flush with the cell edge. */
+  shot?: boolean;
+  class?: string;
+}
+const { name, description, href, cta, icon, size = "default", tone = "plain", shot = false, class: className } = Astro.props;
+---
+
+<article class:list={["bento-cell reveal", `size-${size}`, `tone-${tone}`, shot && "has-shot", className]} role="listitem">
+  <div class="bento-body">
+    <div class="bento-meta"><slot name="meta" /></div>
+    <span class="bento-icon"><Icon name={icon} size={22} /></span>
+    <h3>{name}</h3>
+    <p>{description}</p>
+    <a class="text-link bento-cta" href={href}>{cta}<Icon name="ArrowRight" size={14} /></a>
+  </div>
+  {Astro.slots.has("visual") && <div class="bento-visual"><slot name="visual" /></div>}
+</article>
+
+<style>
+  .bento-cell { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-soft); transition: transform .3s var(--ease-out), border-color .25s var(--ease-out), box-shadow .3s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .bento-cell:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: var(--shadow-frame); } }
+  .bento-cell:active { transform: translateY(-1px) scale(.995); }
+  .bento-cell.size-feature { grid-column: span 2; grid-row: span 2; }
+  .bento-cell.size-wide { grid-column: span 2; }
+  .bento-cell.tone-accent { border-color: var(--accent-line); background: linear-gradient(160deg, var(--accent-wash), transparent 75%), var(--surface); }
+  .bento-body { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; padding: 1.4rem 1.4rem .6rem; }
+  .bento-meta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; color: var(--ink-3); font: .8125rem var(--font-mono); }
+  .bento-icon { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-bottom: .9rem; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--raised); color: var(--ink-2); transition: color .25s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .bento-cell:hover .bento-icon { color: var(--accent); } }
+  .tone-accent .bento-icon { color: var(--accent); border-color: var(--accent-line); background: var(--accent-wash); }
+  .bento-cell h3 { margin-bottom: .45rem; font-size: 1.1rem; }
+  .bento-cell p { max-width: 48ch; margin: 0; color: var(--ink-2); font-size: .92rem; }
+  .bento-cta { margin-top: auto; padding-top: .6rem; font-size: .88rem; }
+  .bento-visual { position: relative; min-width: 0; overflow: hidden; }
+  /* Screenshot visuals sit flush with the cell's lower edge, like a window peeking out of the card. */
+  .size-feature .bento-body, .has-shot .bento-body { flex: none; }
+  .has-shot .bento-visual { flex: 1; min-height: 11rem; margin-left: 1.4rem; border-top: 1px solid var(--line-strong); border-left: 1px solid var(--line-strong); border-top-left-radius: var(--radius-panel); background: oklch(14.6% 0.006 275); }
+  .size-feature.has-shot .bento-visual { min-height: 17rem; }
+  .has-shot .bento-visual :global(img) { transform: scale(var(--shot-scale, 1)); transition: transform .3s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .has-shot:hover .bento-visual :global(img) { transform: scale(calc(var(--shot-scale, 1) * 1.03)); } }
+  .size-wide.has-shot { flex-direction: row; }
+  .size-wide.has-shot .bento-body { width: 46%; padding-bottom: 1.4rem; }
+  .size-wide.has-shot .bento-visual { margin: 1.4rem 0 0 0; border-right: 0; }
+  @media (max-width: 980px) {
+    .bento-cell.size-feature { grid-column: 1 / -1; grid-row: auto; }
+  }
+  @media (max-width: 640px) {
+    .bento-cell.size-feature, .bento-cell.size-wide { grid-column: auto; }
+    .size-wide.has-shot { flex-direction: column; }
+    .size-wide.has-shot .bento-body { width: auto; padding-bottom: .6rem; }
+    .size-wide.has-shot .bento-visual { margin-left: 1.4rem; }
+  }
+</style>

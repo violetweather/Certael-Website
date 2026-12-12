@@ -1,31 +1,110 @@
 ---
+/*
+ * Site footer. Layout adapted from "Footer 02" by Mohammad Shehadeh (Hirael),
+ * listed on 21st.dev (https://21st.dev/@mohammadshehadeh/components/footer-02), MIT License.
+ * Source: https://github.com/MohammadShehadeh/hirael (registry/hirael/bases/base/blocks/footer-02).
+ * Rebuilt as an Astro component with Certael tokens: no radial glow, no entrance animation,
+ * Certael link columns, and the language switcher in the meta row. See THIRD_PARTY_NOTICES.md.
+ */
 import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import { homePath, htmlLang, localeNames, locales, type Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
+interface Props { lang?: Locale }
+const { lang = "en" } = Astro.props;
+const text = messages[lang];
 const base = import.meta.env.BASE_URL;
 const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
+const columns = [
+  {
+    title: text.footer.product,
+    links: [
+      { label: text.nav.core, href: href("core/") },
+      { label: text.nav.agent, href: href("agent/") },
+      { label: text.nav.engines, href: href("engines/") },
+      { label: text.nav.status, href: href("status/") },
+    ],
+  },
+  {
+    title: text.footer.documentation,
+    links: [
+      { label: text.footer.documentation, href: href("docs/") },
+      { label: text.nav.installFull, href: href("get-started/") },
+      { label: text.footer.securityBoundary, href: href("security/") },
+      { label: text.footer.changelog, href: href("changelog/") },
+    ],
+  },
+  {
+    title: text.footer.source,
+    links: [
+      { label: text.footer.coreGithub, href: "https://github.com/violetweather/Certael", external: true },
+      { label: text.footer.agentGithub, href: "https://github.com/violetweather/Certael-Agent", external: true },
+    ],
+  },
+];
 ---
 
-<footer>
-  <div class="footer-brand">
-    <Logo />
-    <p>Server authority, reinforced.</p>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <Logo id="footer" />
+        <p>{text.footer.tagline}</p>
+      </div>
+      <nav class="footer-links" aria-label={text.footer.documentation}>
+        {columns.map((column) => (
+          <div class="footer-column">
+            <h2>{column.title}</h2>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href}>
+                    {link.label}
+                    {"external" in link && <Icon name="ArrowUpRight" size={13} />}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </div>
+    <div class="footer-meta">
+      <p class="fine-print">{text.footer.finePrint}</p>
+      <nav class="language-links" aria-label={text.nav.language}>
+        <Icon name="Translate" size={16} class="language-icon" />
+        {locales.map((locale) => (
+          <a href={href(homePath(locale))} hreflang={htmlLang[locale]} lang={htmlLang[locale]}
+            aria-current={locale === lang ? "page" : undefined}>{localeNames[locale]}</a>
+        ))}
+      </nav>
+    </div>
   </div>
-  <div class="footer-links">
-    <a href={href("docs/")}>Documentation</a>
-    <a href={href("get-started/")}>Install</a>
-    <a href={href("security/")}>Security boundary</a>
-    <a href={href("changelog/")}>Changelog</a>
-    <a href="https://github.com/violetweather/Certael">Core on GitHub</a>
-    <a href="https://github.com/violetweather/Certael-Agent">Agent on GitHub</a>
-  </div>
-  <p class="fine-print">Certael is pre-1.0. Client evidence never makes an untrusted machine authoritative.</p>
 </footer>
 
 <style>
-  footer { width: min(calc(100% - 2rem), 1180px); margin: 5rem auto 1.5rem; padding: 2rem; display: grid; grid-template-columns: 1fr auto; gap: 2rem; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
-  .footer-brand p, .fine-print { color: var(--muted); margin: .7rem 0 0; font-size: .82rem; }
-  .footer-links { display: grid; grid-template-columns: repeat(2, auto); gap: .8rem 2rem; }
-  .footer-links a { color: var(--subtle); text-decoration: none; font-size: .8rem; }
-  .footer-links a:hover { color: var(--text); }
-  .fine-print { grid-column: 1 / -1; padding-top: 1.2rem; border-top: 1px solid var(--line); }
-  @media (max-width: 680px) { footer { grid-template-columns: 1fr; } .footer-links { grid-template-columns: 1fr; } }
+  .site-footer { margin-top: 4rem; border-top: 1px solid var(--line); background: var(--surface); }
+  .footer-inner { width: min(calc(100% - 2 * var(--frame)), var(--page)); margin-inline: auto; padding: 3.5rem 0 2rem; }
+  .footer-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2.5rem 4rem; }
+  .footer-brand p { max-width: 28ch; margin: 1rem 0 0; color: var(--ink-2); font-size: .94rem; }
+  .footer-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .footer-column h2 { margin: 0 0 .5rem; color: var(--ink); font: 600 .875rem/1.4 var(--font-sans); letter-spacing: 0; }
+  .footer-column ul { margin: 0; padding: 0; list-style: none; }
+  .footer-column a { min-width: 44px; display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; color: var(--ink-2); text-decoration: none; font-size: .9rem; transition: color .2s var(--ease-out); }
+  .footer-column a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .footer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .fine-print { max-width: 52ch; margin: 0; color: var(--ink-3); font-size: .85rem; }
+  .language-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; }
+  .language-links :global(.language-icon) { color: var(--ink-3); }
+  .language-links a { min-width: 44px; justify-content: center; min-height: 44px; display: inline-flex; align-items: center; color: var(--ink-3); text-decoration: none; font-size: .85rem; }
+  .language-links a:hover { color: var(--ink); }
+  .language-links a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  @media (max-width: 860px) {
+    .footer-top { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .site-footer { margin-inline: 0; border-inline: 0; }
+    .footer-links { grid-template-columns: 1fr 1fr; }
+    .footer-column:last-child { grid-column: 1 / -1; }
+  }
 </style>

@@ -1,5 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+import CodeTabs from "../../components/ui/CodeTabs.astro";
+import Icon from "../../components/Icon.astro";
 import { currentReleasePair, engines, type EngineGuide } from "../../data/site";
 
 export function getStaticPaths() {
@@ -10,26 +13,73 @@ interface Props { engine: EngineGuide }
 const { engine } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const coreRelease = currentReleasePair.core.url;
+const downloads = coreRelease.replace("/tag/", "/download/");
+const downloadUrl = downloads + "/" + engine.artifact;
+const steps = [
+  ["download", "Download"], ["install", "Install"], ["session", "Session"],
+  ["action", "First action"], ["agent", "Optional Agent"], ["verify", "Verify"],
+] as const;
 ---
 
 <BaseLayout title={`${engine.name} ${engine.version} Certael installation guide`} description={`Install Certael Core and the optional Agent integration in ${engine.name} ${engine.version}.`}>
-  <section class="page-hero shell">
-    <p class="eyebrow">Engine guide / {engine.name}</p>
-    <h1>{engine.name} <span class="gradient-text">{engine.version}</span></h1>
-    <p class="lede">Install the prebuilt package, bootstrap a server-bound session, and protect the first authoritative action without compiling Certael native code.</p>
-    <a class="button primary" href={coreRelease}>Download release ↗</a>
-  </section>
+  <PageHero eyebrow={`Engine guide, ${engine.name}`} icon="GameController" lead={engine.name} accent={engine.version}
+    lede={engine.slug === "godot" ? "Use the same desktop add-on for Godot 4.8 and 4.7. No native compiler is required." : "Install the package, connect a session and check the first player action on your server."}>
+    <div class="button-row">
+      <a class="button primary" href={downloadUrl}>Download for {engine.version}<Icon name="Download" size={16} /></a>
+      <a class="button secondary" href={coreRelease}>Release notes<Icon name="ArrowUpRight" size={15} /></a>
+    </div>
+    <ul class="hero-facts" slot="aside">
+      <li><span>Package</span><span class="mono artifact">{engine.artifact}</span></li>
+      <li><span>Core release</span><a class="mono" href={currentReleasePair.core.url}>{currentReleasePair.core.tag}</a></li>
+      <li><span>Agent release</span><a class="mono" href={currentReleasePair.agent.url}>{currentReleasePair.agent.tag}</a></li>
+    </ul>
+  </PageHero>
+
   <section class="section-tight shell guide-layout">
     <nav class="guide-nav" aria-label={`${engine.name} guide sections`}>
-      <a href="#download">01 / Download</a><a href="#install">02 / Install</a><a href="#session">03 / Session</a><a href="#action">04 / First action</a><a href="#agent">05 / Optional Agent</a><a href="#verify">06 / Verify</a>
+      <ol>{steps.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ol>
     </nav>
     <div class="guide-content">
-      <section id="download"><p class="eyebrow">01 / Download</p><h2>Use the published package.</h2><p>Download <code>{engine.artifact}</code> and <code>checksums-sha256.txt</code> from Core <a href={currentReleasePair.core.url}>{currentReleasePair.core.tag}</a>. Verify the archive before extracting it. A partially successful workflow is not a release.</p></section>
-      <section id="install"><p class="eyebrow">02 / Install</p><h2>Place the adapter.</h2><p>{engine.installPath}</p><ul>{engine.notes.map((note) => <li>{note}</li>)}</ul></section>
-      <section id="session"><p class="eyebrow">03 / Session</p><h2>Create a bound session.</h2><pre><code>{engine.snippet}</code></pre><p>The illustrative networking object is your existing authenticated multiplayer transport. It sends the ephemeral public key to a trusted game server, receives a short-lived ticket challenge, and relays the proof.</p></section>
-      <section id="action"><p class="eyebrow">04 / First action</p><h2>Send intent, not results.</h2><p>Choose one server-owned action such as crafting, spending currency, activating an ability, or submitting racing input. Define a stable binary request schema. The client authorizes those exact request bytes; the server validates them against trusted state and commits the result atomically.</p><div class="callout">Never treat “signature valid” as the gameplay decision. It proves possession of a session key, not that a claim is honest.</div></section>
-      <section id="agent"><p class="eyebrow">05 / Optional Agent</p><h2>Install and register the matching companion.</h2><p>Use Agent <a href={currentReleasePair.agent.url}>{currentReleasePair.agent.tag}</a> with Core {currentReleasePair.core.tag}. Install Agent separately, register the game’s signed public trust material, and have Agent launch the export. The engine adapter relays its hello, the server-signed policy, launch grant, and whole-build manifest, then fresh challenges, health state, signed reports, and revocation through inherited process handles. Leave Agent disabled for ordinary offline play.</p><div class="callout">Replace the complete Core and Agent packages together. Protected launch now requires a signed whole-build manifest and per-game registration; old global trust-store installations are not compatible.</div><a class="button secondary" href={`${base}agent/#install`}>Open Agent installation</a></section>
-      <section id="verify"><p class="eyebrow">06 / Verify</p><h2>Attack the integration.</h2><ul><li>Alter a payload after signing.</li><li>Replay, reorder, and duplicate an action.</li><li>Substitute the match, player, server, environment, or build.</li><li>Submit a valid signature over a dishonest request.</li><li>Confirm the server rejects invalid state without advancing or double-granting.</li></ul><a class="button primary" href="https://github.com/violetweather/Certael/blob/main/docs/testing.md">Open test guide ↗</a></section>
+      <section id="download">
+        <h2>Published package for {engine.name} {engine.version}</h2>
+        <p>Download <a href={downloadUrl}><code>{engine.artifact}</code></a> and <a href={downloads + "/checksums-sha256.txt"}>checksums-sha256.txt</a>. Verify the archive before you extract it.</p>
+        {engine.slug === "godot" && (
+          <Fragment>
+            <p>The 4.7 archive is an identical copy for existing installers. Choose one archive and replace the entire <code>addons/certael</code> folder with the editor closed.</p>
+            <p>To try the <a href={"https://github.com/violetweather/Certael/tree/" + currentReleasePair.core.tag + "/samples/godot"}>offline sample</a>, extract the package into <code>samples/godot</code>, open that project and run the main scene. Look for <code>CERTAEL_GODOT_OK</code> in Output.</p>
+            <div class="callout"><Icon name="Info" size={19} /><p>We tested the standard editor and debug and release exports on Windows and Linux x86-64. The sample runs offline. Test multiplayer and the optional Agent in your game before rollout.</p></div>
+          </Fragment>
+        )}
+      </section>
+      <section id="install"><h2>Place the adapter.</h2><p>{engine.installPath}</p><ul class="check-list">{engine.notes.map((note) => <li>{note}</li>)}</ul></section>
+      <section id="session"><h2>Create a bound session.</h2>
+        <CodeTabs label={`${engine.name} session bootstrap`} tabs={[{ label: `${engine.name} session bootstrap`, code: engine.snippet, language: engine.language }]} />
+        <p>The illustrative networking object is your existing authenticated multiplayer transport. It sends the ephemeral public key to a trusted game server, receives a short-lived ticket challenge, and relays the proof.</p></section>
+      <section id="action"><h2>Send intent, not results.</h2><p>Choose one server-owned action such as crafting, spending currency, activating an ability, or submitting racing input. Define a stable binary request schema. The client authorizes those exact request bytes. The server validates them against trusted state and commits the result atomically.</p><div class="callout"><Icon name="ShieldWarning" size={18} /><p>Never treat "signature valid" as the gameplay decision. It proves possession of a session key, not that a claim is honest.</p></div></section>
+      <section id="agent"><h2>Install and register the matching companion.</h2><p>Use Agent <a href={currentReleasePair.agent.url}>{currentReleasePair.agent.tag}</a> with Core {currentReleasePair.core.tag}. Install Agent separately, register the game's signed public trust material, and have Agent launch the export. The engine adapter relays its hello, the server-signed policy, launch grant, and whole-build manifest, then fresh challenges, health state, signed reports, and revocation through inherited process handles. Leave Agent disabled for ordinary offline play.</p><div class="callout"><Icon name="Package" size={18} /><p>Replace the complete Core and Agent packages together. Protected launch now requires a signed whole-build manifest and per-game registration. Old global trust-store installations are not compatible.</p></div><a class="button secondary" href={`${base}agent/#install`}>Open Agent installation<Icon name="ArrowRight" size={16} /></a></section>
+      <section id="verify"><h2>Attack the integration.</h2><ul class="check-list"><li>Alter a payload after signing.</li><li>Replay, reorder, and duplicate an action.</li><li>Substitute the match, player, server, environment, or build.</li><li>Submit a valid signature over a dishonest request.</li><li>Confirm the server rejects invalid state without advancing or double-granting.</li></ul><a class="button primary" href="https://github.com/violetweather/Certael/blob/main/docs/testing.md">Open test guide<Icon name="ArrowUpRight" size={15} /></a></section>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .artifact { max-width: 14rem; text-align: right; overflow-wrap: anywhere; }
+  .guide-layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); padding-top: 3rem; }
+  .guide-nav { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; }
+  .guide-nav ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
+  .guide-nav a { display: flex; align-items: center; min-height: 44px; margin-left: -1px; padding: 0 0 0 1rem; border-left: 2px solid transparent; color: var(--ink-3); font-size: .9rem; text-decoration: none; transition: color .2s var(--ease-out), border-color .2s var(--ease-out); }
+  .guide-nav a:hover { color: var(--ink); border-left-color: var(--accent); }
+  .guide-content { min-width: 0; max-width: 46rem; }
+  .guide-content section { padding-bottom: 3.5rem; margin-bottom: 3.5rem; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 2rem); }
+  .guide-content section:last-child { border-bottom: 0; margin-bottom: 0; }
+  .guide-content h2 { margin-bottom: 1rem; font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+  .guide-content p, .guide-content li { color: var(--ink-2); }
+  .guide-content .button { margin-top: 1.5rem; }
+  @media (max-width: 860px) {
+    .guide-layout { grid-template-columns: minmax(0, 1fr); }
+    .guide-nav { position: static; }
+    .guide-nav ol { display: flex; flex-wrap: wrap; gap: .25rem 1rem; border-left: 0; }
+    .guide-nav a { min-height: 44px; padding: 0; border-left: 0; margin: 0; }
+    .guide-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  }
+</style>

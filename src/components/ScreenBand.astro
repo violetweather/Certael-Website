@@ -1,0 +1,29 @@
+---
+/**
+ * Full-bleed band with one real console screenshot that starts at the page edge and runs off the
+ * right side of the viewport. Captioned as sample data. Used on inner pages; the homepage hero has its own stage.
+ */
+import ThemedShot from "./ThemedShot.astro";
+import type { ImageMetadata } from "astro";
+interface Props { image: ImageMetadata; light?: ImageMetadata; alt: string; caption: string }
+const { image, light, alt, caption } = Astro.props;
+---
+
+<section class="screen-band">
+  <figure>
+    <div class="band-frame reveal">
+      <div class="shot-crop"><ThemedShot dark={image} light={light} alt={alt} widths={[720, 1080, 1440]} sizes="(max-width: 980px) 100vw, 1320px" /></div>
+    </div>
+    <figcaption class="shell">{caption}</figcaption>
+  </figure>
+</section>
+
+<style>
+  .screen-band { padding-block: clamp(3rem, 6vw, 5rem); border-block: 1px solid var(--line); background: linear-gradient(to bottom, var(--canvas) 0 30%, light-dark(oklch(95.6% 0.005 275), oklch(17.2% 0.007 275)) 30%); }
+  figure { margin: 0; }
+  .band-frame { margin-left: max(var(--frame), calc((100vw - var(--page)) / 2)); padding: 6px 0 6px 6px; border: 1px solid var(--line-strong); border-right: 0; border-radius: var(--radius-sheet) 0 0 var(--radius-sheet); background: var(--raised); box-shadow: var(--shadow-frame); }
+  /* Shows the top of the screen, where the content is; the lower part fades out instead of showing empty space. */
+  .shot-crop { max-height: min(62vh, 34rem); overflow: hidden; border: 1px solid var(--line-strong); border-right: 0; border-radius: calc(var(--radius-sheet) - 6px) 0 0 calc(var(--radius-sheet) - 6px); -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+  .shot-crop :global(img) { width: 100%; }
+  figcaption { margin: 1rem auto 0; color: var(--ink-3); font-size: .85rem; }
+</style>

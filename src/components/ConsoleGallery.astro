@@ -1,0 +1,104 @@
+---
+import DecryptScreen from "./effects/DecryptScreen.astro";
+import ThemedShot from "./ThemedShot.astro";
+import Icon from "./Icon.astro";
+import type { Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
+import queue from "../assets/screens/console-queue.png";
+import lightQueue from "../assets/screens/console-queue-light.png";
+import economy from "../assets/screens/console-economy.png";
+import audit from "../assets/screens/console-audit.png";
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const home = messages[lang].home;
+const [cases, findings, log, expand, close] = {
+  en: ["Cases", "Economy", "Audit log", "Enlarge screenshot", "Close"],
+  es: ["Casos", "Economía", "Auditoría", "Ampliar captura", "Cerrar"],
+  fr: ["Dossiers", "Économie", "Journal", "Agrandir la capture", "Fermer"],
+  de: ["Fälle", "Wirtschaft", "Protokoll", "Ansicht vergrößern", "Schließen"],
+  "pt-br": ["Casos", "Economia", "Auditoria", "Ampliar captura", "Fechar"],
+  it: ["Casi", "Economia", "Registro", "Ingrandisci immagine", "Chiudi"],
+  pl: ["Sprawy", "Gospodarka", "Dziennik", "Powiększ obraz", "Zamknij"],
+  ru: ["Дела", "Экономика", "Журнал", "Увеличить снимок", "Закрыть"],
+}[lang];
+const sizes = "(max-width: 980px) 96vw, 680px";
+---
+
+<figure class="console-gallery">
+  <div class="gallery-controls" hidden>
+    {[cases, findings, log].map((label, i) => (
+      <button type="button" aria-pressed={i === 0} aria-controls={`capture-${i}`}>{label}</button>
+    ))}
+    <button type="button" data-zoom aria-label={expand} title={expand}><Icon name="ArrowsOut" size={19} /></button>
+  </div>
+  <div class="stage-frame bezel">
+    <div class="screen-frame" id="capture-0">
+      <DecryptScreen>
+        <ThemedShot dark={queue} light={lightQueue} alt={home.heroImageAlt} widths={[720, 1080, 1440]} sizes={sizes} />
+      </DecryptScreen>
+    </div>
+    <div class="screen-frame" id="capture-1" hidden>
+      <ThemedShot dark={economy} alt={home.rulesImageAlt} widths={[640, 960, 1280]} sizes={sizes} />
+    </div>
+    <div class="screen-frame" id="capture-2" hidden>
+      <ThemedShot dark={audit} alt={`Certael · ${log}`} widths={[720, 1080, 1440]} sizes={sizes} />
+    </div>
+  </div>
+  <figcaption class="screen-caption">{home.heroCaption}</figcaption>
+  <dialog aria-label={expand}>
+    <form method="dialog"><button aria-label={close}><Icon name="X" size={21} /></button></form>
+    <div class="zoom-scroll" tabindex="0" role="region" aria-label={home.heroCaption}></div>
+  </dialog>
+</figure>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>(".console-gallery");
+  if (gallery) {
+    const controls = gallery.querySelector<HTMLElement>(".gallery-controls")!;
+    const buttons = controls.querySelectorAll<HTMLButtonElement>("[aria-controls]");
+    const dialog = gallery.querySelector("dialog")!;
+    const viewport = dialog.querySelector<HTMLElement>(".zoom-scroll")!;
+    controls.hidden = false;
+    buttons.forEach(button => button.addEventListener("click", () => {
+      buttons.forEach(item => {
+        const active = item === button;
+        item.setAttribute("aria-pressed", String(active));
+        document.getElementById(item.getAttribute("aria-controls")!)!.hidden = !active;
+      });
+    }));
+    controls.querySelector("[data-zoom]")?.addEventListener("click", () => {
+      const original = gallery.querySelector<HTMLPictureElement>(".screen-frame:not([hidden]) picture")!;
+      const picture = original.cloneNode(true) as HTMLPictureElement;
+      picture.querySelectorAll("source,img").forEach(node => node.setAttribute("sizes", "(max-width: 960px) 960px, 100vw"));
+      picture.querySelector("img")!.loading = "eager";
+      viewport.replaceChildren(picture);
+      dialog.showModal();
+      viewport.scrollTo(0, 0);
+    });
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => viewport.replaceChildren());
+  }
+</script>
+
+<style>
+  .console-gallery { margin: 0; align-self: start; min-width: 0; }
+  @media (min-width: 981px) {
+    .console-gallery { grid-area: 1 / 2 / 3; position: sticky; top: calc(var(--header-h) + 2.5rem); }
+  }
+  .screen-frame { aspect-ratio: 8/5; }
+  .gallery-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  button { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; background: none; padding-inline: .9rem; border: none; border-bottom: 2px solid transparent; color: var(--ink-3); font-size: .9375rem; font-weight: 550; cursor: pointer; transition: color .2s, border-color .2s; }
+  button:hover { color: var(--ink); }
+  button[aria-pressed=true] { color: var(--accent); border-color: currentColor; }
+  button[data-zoom], form button { margin-left: auto; padding: 0; }
+  dialog { width: min(96vw, 1440px, 140dvh); max-width: 96vw; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: 0; }
+  dialog::backdrop { background: #040918d9; }
+  :global(body:has(.console-gallery dialog[open])) { overflow: hidden; }
+  form { display: flex; }
+  .zoom-scroll { overflow: auto; max-height: 80dvh; }
+  .zoom-scroll :global(img) { width: 100%; min-width: 960px; max-width: none; }
+  @media (max-width: 560px) {
+    button { font-size: .81rem; padding-inline: .38rem; }
+  }
+</style>

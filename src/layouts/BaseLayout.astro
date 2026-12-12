@@ -1,30 +1,50 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import "../styles/fonts.css";
 import "../styles/global.css";
+// The first view only needs latin Geist. Other subsets and Geist Mono load through unicode-range when used.
+import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import { htmlLang, homePath, locales, type Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
 
 interface Props {
   title?: string;
   description?: string;
+  lang?: Locale;
+  /** Emit hreflang links to every translated homepage (homepages only). */
+  alternates?: boolean;
 }
 
-const {
-  title = "Certael — Server authority, reinforced",
-  description = "An open-source anti-cheat foundation for authoritative Godot, Unity, and Unreal games.",
-} = Astro.props;
+const { lang = "en", alternates = false } = Astro.props;
+const text = messages[lang];
+const { title = text.meta.title, description = text.meta.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL(`${import.meta.env.BASE_URL.replace(/^\//, "")}og.svg`, Astro.site);
+const base = import.meta.env.BASE_URL;
+const alternateLinks = alternates
+  ? locales.map((locale) => ({
+      hreflang: htmlLang[locale],
+      href: new URL(`${base}${homePath(locale)}`.replace(/\/+/g, "/"), Astro.site).toString(),
+    }))
+  : [];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={htmlLang[lang]}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0a0a0d" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f9fe" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090e1c" />
+    <!-- Applies a stored theme choice before first paint, so a manual choice never flashes. -->
+    <script is:inline>try{var t=localStorage.getItem("certael-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
+    {alternateLinks.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
+    {alternates && <link rel="alternate" hreflang="x-default" href={alternateLinks[0]?.href} />}
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -35,9 +55,9 @@ const socialImage = new URL(`${import.meta.env.BASE_URL.replace(/^\//, "")}og.sv
     <title>{title}</title>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+    <a class="skip-link" href="#main">{text.skipLink}</a>
+    <Header lang={lang} />
     <main id="main"><slot /></main>
-    <Footer />
+    <Footer lang={lang} />
   </body>
 </html>

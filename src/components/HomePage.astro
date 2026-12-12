@@ -1,0 +1,256 @@
+---
+import CapabilityGrid from "./CapabilityGrid.astro";
+import SetupBuilder from "./SetupBuilder";
+import Icon from "./Icon.astro";
+import ComparisonTable from "./ui/ComparisonTable.astro";
+import { Image } from "astro:assets";
+import landscape from "../assets/portal.png";
+import { engines } from "../data/site";
+import EngineMark from "./EngineMark.astro";
+import ConsoleGallery from "./ConsoleGallery.astro";
+import { getReleases } from "../lib/releases";
+import type { Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const text = messages[lang].home;
+const nav = messages[lang].nav;
+const english = lang === "en";
+const base = import.meta.env.BASE_URL;
+const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
+const releases = await getReleases();
+const releaseSummary = (product: string) => product === "Core"
+  ? "Engine packages, native runtime, server SDK, and self-hosted backend."
+  : "Ready-to-run Agent builds for Windows, macOS, and Linux.";
+---
+
+<section class="hero">
+  <Image class="landscape" src={landscape} widths={[800, 1120, 1440, 1942]}
+    sizes="(max-width: 760px) 176vw, (max-width: 1200px) 130vw, 100vw"
+    alt="" loading="eager" fetchpriority="high" quality={87} />
+  <div class="shell">
+    <div class="hero-copy hero-enter">
+      <p class="eyebrow"><Icon name="GameController" size={22} />{text.eyebrow}</p>
+      <h1>{text.titleLead} <span>{text.titleAccent}</span></h1>
+      <p class="lede">{text.lede}</p>
+      <div class="button-row">
+        <a class="button primary" href={href("get-started/")}>{nav.installFull}<Icon name="ArrowRight" size={18} /></a>
+        <a class="button secondary" href={href("docs/")}><Icon name="BookOpen" size={19} />{text.docs}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<nav class="engines" aria-label={nav.engines}>
+  <div class="shell">
+    <a class="engine-index" href={href("engines/")}>{english ? "Engine integrations" : nav.engines}<Icon name="ArrowRight" size={17} /></a>
+    {engines.map(engine => (
+      <a class="engine" href={href(`engines/${engine.slug}/`)} hreflang="en">
+        <EngineMark engine={engine.slug} />
+        <strong>{engine.name}</strong>
+        <span class="mono">{engine.version}</span>
+      </a>
+    ))}
+  </div>
+</nav>
+
+<section class="chapter" id="architecture">
+  <div class="shell arch">
+    <div class="arch-intro">
+      <h2 class="reveal">{text.architectureTitle[0]}<br /><span class="muted-line">{text.architectureTitle[1]}</span></h2>
+      <p class="reveal">{text.architectureBody}</p>
+    </div>
+    <ConsoleGallery lang={lang} />
+    <div class="arch-products">
+      <article class="product product-core reveal">
+        <p class="product-name"><span class="product-icon"><Icon name="ShieldCheck" size={22} /></span>Certael <span class="accent-text">Core</span></p>
+        <h3>{text.coreTitle}</h3>
+        <p>{text.coreBody}</p>
+        <a class="text-link" href={href("core/")} hreflang={english ? undefined : "en"}>{text.coreCta}<Icon name="ArrowRight" size={14} /></a>
+      </article>
+      <article class="product product-agent reveal">
+        <p class="product-name"><span class="product-icon"><Icon name="Fingerprint" size={22} /></span>Certael <span class="accent-text">Agent</span></p>
+        <h3>{text.agentTitle}</h3>
+        <p>{text.agentBody}</p>
+        <a class="text-link" href={href("agent/")} hreflang={english ? undefined : "en"}>{text.agentCta}<Icon name="ArrowRight" size={14} /></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="chapter tone-1" id="capabilities">
+  <div class="shell">
+    <div class="split-heading reveal">
+      <h2>{text.capabilitiesTitle}</h2>
+      <p>{text.capabilitiesBody}</p>
+    </div>
+    <CapabilityGrid limit={6} lang={lang} />
+  </div>
+</section>
+
+{english && (
+  <section class="chapter" id="setup">
+    <div class="shell">
+      <div class="split-heading reveal">
+        <h2>{text.setupTitle}</h2>
+        <p>{text.setupBody}</p>
+      </div>
+      <SetupBuilder client:visible />
+    </div>
+  </section>
+)}
+
+<section class="chapter tone-2" id="proof">
+  <div class="shell">
+    <div class="proof-head reveal">
+      <h2>{text.truthTitle}</h2>
+      <p>{text.truthBody}</p>
+    </div>
+    <ComparisonTable caption={text.truthTitle} headers={text.truthHeaders} rows={text.truths} />
+  </div>
+</section>
+
+<section class="chapter tone-1 closing" id="releases">
+  <div class="shell">
+    {english ? (
+      <>
+        <div class="split-heading reveal">
+          <h2>{text.releasesTitle}</h2>
+          <p>{text.releasesBody}</p>
+        </div>
+        <div class="release-tiles">
+          {releases.map((release) => (
+            <article class="release-tile reveal">
+              <p class="release-product"><Icon name={release.product === "Core" ? "ShieldCheck" : "Fingerprint"} size={18} />Certael {release.product}</p>
+              <p class="release-version">{release.tag}</p>
+              <p class="release-summary">{releaseSummary(release.product)}</p>
+              <a class="button secondary" href={release.url}>View release<Icon name="ArrowUpRight" size={15} /></a>
+            </article>
+          ))}
+        </div>
+      </>
+    ) : (
+      <div class="english-note reveal">
+        <div>
+          <h2>{text.englishTitle}</h2>
+          <p>{text.englishBody}</p>
+        </div>
+        <a class="button primary" href={href("get-started/")} hreflang="en">{text.englishCta}<Icon name="ArrowRight" size={16} /></a>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .hero {
+    --accent: #bab5ff;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-height: clamp(34rem, 42vw, 52rem);
+    padding-block: clamp(4rem, 6.5vw, 7rem);
+    background: #080f24;
+  }
+  .landscape, .hero::after { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 71% 45%; }
+  .hero::after { content: ""; background: linear-gradient(90deg, #070c20a6, #070c2080 48%, transparent 62%); }
+  .hero-copy { width: 57%; }
+  .hero ::selection { background: #5440c2; color: white; }
+  .hero .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .11em; font-size: .78rem; gap: .7rem; margin-bottom: 1.4rem; }
+  .hero h1 { margin: 0; color: #fafbff; font-size: clamp(2.5rem, 4.95vw, 4.6rem); line-height: 1.045; letter-spacing: -.055em; font-weight: 620; }
+  .hero h1 span { display: block; color: var(--accent); }
+  .hero .lede { margin: 1.55rem 0 2rem; max-width: min(92%, 28rem); color: #d5dced; font-size: clamp(1.05rem, 1.42vw, 1.25rem); line-height: 1.5; }
+  .hero .button { min-height: 50px; padding-inline: 1.35rem; font-size: 1rem; gap: .7rem; }
+  .hero .primary { background: #6951df; border-color: #8171f1; }
+  .hero .primary:hover { background: var(--action-hover); }
+  .hero .secondary { color: #fafbff; background: #111930c9; border-color: #ffffff45; }
+  .hero .secondary:hover { background: #222e50; border-color: #ffffff85; }
+  :global(html:not([lang="en"])) .hero h1 { font-size: clamp(2rem, 4.05vw, 3.8rem); }
+  :global(html:not([lang="en"])) .hero .lede { font-size: 1.0625rem; }
+
+  .engines { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .engines .shell { display: flex; align-items: center; justify-content: space-between; padding-block: clamp(1.2rem, 2.2vw, 2rem); gap: 1rem; }
+  .engines a { min-height: 48px; display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--ink-2); transition: color .2s; }
+  .engines a:hover { color: var(--accent); }
+  .engine-index { font-size: .96rem; font-weight: 550; }
+  .engine-index :global(svg) { color: var(--accent); }
+  .engine strong { font-size: 1.3rem; font-weight: 610; letter-spacing: -.035em; }
+  .engine .mono { color: var(--ink-3); font-size: .85rem; }
+  .engine :global(svg) { flex-shrink: 0; }
+  .arch { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 2.25rem clamp(2rem, 5vw, 5rem); }
+  .arch-intro h2 { margin-bottom: 1.1rem; font-size: clamp(2rem, 3.25vw, 3rem); }
+  .muted-line { color: var(--ink-3); }
+  .arch-intro p { max-width: 44ch; margin: 0; color: var(--ink-2); font-size: 1.06rem; }
+  .arch-products { grid-column: 1; display: grid; gap: 1.5rem; }
+  .product { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .product-name { display: flex; align-items: center; gap: .8rem; margin: 0 0 .7rem; color: var(--ink); font: 610 1.45rem/1.2 var(--font-sans); letter-spacing: -.035em; }
+  .product-name .accent-text { margin-left: -.5rem; }
+  .product-icon { color: var(--accent); }
+  .product h3 { margin-bottom: .35rem; font-size: 1.03rem; }
+  .product p:not(.product-name) { margin: 0 0 .4rem; color: var(--ink-2); }
+  .product .text-link { font-size: .94rem; }
+  @media (min-width: 2000px) {
+    .landscape { width: 2000px; margin-inline: auto; mask-image: linear-gradient(90deg, transparent, black 15% 86%, transparent); }
+  }
+  @media (max-width: 980px) {
+    .hero { min-height: 30rem; }
+    .hero::after { background: linear-gradient(90deg, #070c20c9, #070c2099 52%, transparent 67%); }
+    .hero .button { padding-inline: 1rem; }
+    .arch { grid-template-columns: 1fr; }
+    .arch-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+    .engine { column-gap: .55rem; }
+    .engine strong { font-size: 1.13rem; }
+    .engine-index { font-size: .875rem; }
+  }
+  @media (min-width: 761px) and (max-width: 880px) {
+    .engines .engine { display: grid; grid-template-columns: auto auto; gap: 0 .55rem; }
+    .engine :global(svg) { grid-row: span 2; }
+  }
+  @media (max-width: 760px) {
+    .hero { display: block; padding: 3.25rem 0 clamp(19.5rem, 83vw, 26.5rem); }
+    .landscape { inset: auto 0 0; height: clamp(19rem, 82vw, 26rem); object-position: 92% center; }
+    .hero::after { inset: auto 0 0; height: clamp(19rem, 82vw, 26rem); background: linear-gradient(#080f24, transparent 30%); }
+    .hero-copy { width: 100%; }
+    .hero h1 { font-size: clamp(1.9rem, 9.15vw, 3.4rem); }
+    :global(html:not([lang="en"])) .hero h1 { font-size: clamp(1.65rem, 7.5vw, 3rem); }
+    .hero .eyebrow { font-size: .72rem; margin-bottom: 1rem; }
+    .hero .lede { margin: 1rem 0 1.5rem; max-width: 31rem; font-size: 1rem; }
+    .hero .button-row { gap: .6rem; }
+    :global(html:not([lang="en"])) .hero .button { flex: 1 0 12rem; }
+    .hero .button { min-height: 46px; font-size: .9rem; padding-inline: .92rem; gap: .5rem; }
+    .engines .shell { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; padding-block: .7rem 1.5rem; }
+    .engine-index { grid-column: 1 / -1; justify-self: center; }
+    .engines .engine { flex-direction: column; gap: .25rem; }
+    .engine strong { font-size: clamp(.8rem, 3.6vw, 1.1rem); text-align: center; }
+    .engine .mono { font-size: .75rem; }
+    .arch-products { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 370px) {
+    .hero .button { padding-inline: .56rem; font-size: .84rem; }
+  }
+
+  /* 5. proof */
+  .proof-head { max-width: 46rem; margin-bottom: 2.75rem; }
+  .proof-head h2 { margin-bottom: 1rem; font-size: clamp(2.1rem, 4.4vw, 3.6rem); }
+  .proof-head p { margin: 0; color: var(--ink-2); font-size: 1.1rem; }
+
+  /* 6. closing band */
+  .release-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .release-tile { display: grid; gap: .5rem; justify-items: start; padding: clamp(1.5rem, 3vw, 2.25rem); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-soft); transition: transform .3s var(--ease-out), border-color .25s var(--ease-out); }
+  .release-tile:hover { border-color: var(--accent-line); }
+  @media (hover: hover) and (pointer: fine) { .release-tile:hover { transform: translateY(-3px); } }
+  .release-product { display: flex; align-items: center; gap: .5rem; margin: 0; color: var(--ink-2); font-weight: 600; }
+  .release-product :global(svg) { color: var(--accent); }
+  .release-version { margin: 0; color: var(--ink); font: 500 clamp(1.7rem, 3.4vw, 2.6rem)/1.1 var(--font-mono); letter-spacing: -.05em; }
+  .release-summary { margin: 0 0 1rem; color: var(--ink-2); }
+  .english-note { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; }
+  .english-note h2 { margin-bottom: .75rem; }
+  .english-note p { max-width: 52ch; margin: 0; color: var(--ink-2); }
+  .english-note .button { white-space: normal; }
+
+  @media (max-width: 680px) { .release-tiles { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .release-tile:hover { transform: none; }
+  }
+</style>

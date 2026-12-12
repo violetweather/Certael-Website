@@ -1,0 +1,74 @@
+---
+/*
+ * Comparison table. Adapted from "Comparison 02" by Mohammad Shehadeh (Hirael),
+ * listed on 21st.dev (https://21st.dev/@mohammadshehadeh/components/comparison-02), MIT License.
+ * Source: https://github.com/MohammadShehadeh/hirael (registry/hirael/bases/base/blocks/comparison-02).
+ * Kept: the highlighted middle column, check and minus marks, and the horizontal scroll region.
+ * Changed: typographic styling (large row headings, an accent rule over the verified column
+ * instead of a filled panel), rows stack into labelled blocks below 640px, Astro markup, text cells,
+ * Certael tokens, no badge, no footer call to action, no entrance animation. See THIRD_PARTY_NOTICES.md.
+ */
+import Icon from "../Icon.astro";
+
+interface Props {
+  caption: string;
+  headers: readonly [string, string, string];
+  rows: readonly (readonly [string, string, string])[];
+  /** Label the scroll region; defaults to the caption. */
+  label?: string;
+}
+const { caption, headers, rows, label = caption } = Astro.props;
+---
+
+<div class="compare-scroll" tabindex="0" role="region" aria-label={label}>
+  <!-- Explicit roles keep table semantics when the narrow layout switches rows to display: block. -->
+  <table class="compare" role="table">
+    <caption class="sr-only">{caption}</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">{headers[0]}</th>
+        <th scope="col" role="columnheader" class="featured"><span>{headers[1]}</span></th>
+        <th scope="col" role="columnheader">{headers[2]}</th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map((row) => (
+        <tr role="row" class="reveal">
+          <th scope="row" role="rowheader">{row[0]}</th>
+          <td role="cell" class="featured" data-label={headers[1]}>
+            <span class="cell"><Icon name="Check" size={16} class="mark yes" />{row[1]}</span>
+          </td>
+          <td role="cell" data-label={headers[2]}><span class="cell"><Icon name="Minus" size={16} class="mark no" />{row[2]}</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  /* Typographic table: no filled panels. The verified column is marked by an accent rule and check marks. */
+  .compare-scroll { overflow-x: auto; }
+  .compare { width: 100%; min-width: 40rem; border-collapse: collapse; text-align: left; }
+  .compare th, .compare td { padding: 1.6rem 1.5rem 1.6rem 0; vertical-align: top; border-top: 1px solid var(--line); }
+  .compare thead th { padding-block: 0 .9rem; border-top: 0; color: var(--ink-3); font: 500 .8125rem/1.4 var(--font-sans); vertical-align: bottom; }
+  .compare thead .featured { color: var(--accent); font-weight: 600; }
+  .compare thead .featured span { display: block; padding-top: .9rem; border-top: 2px solid var(--accent); }
+  .compare tbody th { width: 30%; color: var(--ink); font-size: clamp(1.2rem, 2vw, 1.55rem); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
+  .compare td { width: 35%; color: var(--ink-3); font-size: 1rem; }
+  .compare td.featured { color: var(--ink); }
+  .compare tbody tr { transition: background-color .25s var(--ease-out); }
+  .compare tbody tr:hover { background: linear-gradient(90deg, transparent, var(--accent-wash) 30%, transparent); }
+  .cell { display: flex; gap: .7rem; }
+  .cell :global(.mark) { flex: none; margin-top: .3rem; }
+  .cell :global(.yes) { color: var(--accent); }
+  .cell :global(.no) { color: var(--ink-3); }
+  /* Narrow screens: one block per observation, each cell labelled with its column header. */
+  @media (max-width: 640px) {
+    .compare { min-width: 0; }
+    .compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .compare tbody, .compare tr, .compare th, .compare td { display: block; width: auto; }
+    .compare tbody tr { padding-block: 1.25rem; border-top: 1px solid var(--line); }
+    .compare th, .compare td { padding: 0 0 .9rem; border: 0; }
+    .compare td::before { content: attr(data-label); display: block; margin-bottom: .3rem; color: var(--ink-3); font-size: .75rem; font-weight: 500; }
+  }
+</style>
