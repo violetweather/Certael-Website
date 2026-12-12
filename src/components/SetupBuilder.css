@@ -1,0 +1,43 @@
+/* Setup builder island. Imported by SetupBuilder.tsx, so only pages that render it load these rules. */
+/* setup builder (React island) */
+.setup-builder { display: grid; grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--radius-panel); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-soft); }
+.setup-controls { padding: 1.75rem; border-right: 1px solid var(--line); background: var(--raised); }
+.setup-controls label, .setup-controls fieldset { display: block; margin: 0 0 1.75rem; padding: 0; border: 0; }
+.setup-controls label > span, .setup-controls legend { display: block; margin-bottom: .6rem; color: var(--ink-2); font: 550 .875rem var(--font-sans); }
+.setup-controls select { width: 100%; min-height: 44px; padding: .6rem .8rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); }
+.choice-group { display: grid; gap: .5rem; }
+.choice-group button { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; min-height: 44px; padding: .6rem .8rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--ink-2); text-align: left; cursor: pointer; transition: border-color .2s var(--ease-out), color .2s var(--ease-out), background-color .2s var(--ease-out); }
+.choice-group button:hover { color: var(--ink); border-color: var(--ink-3); }
+.choice-group button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: var(--accent-wash); }
+.choice-group button svg { color: var(--accent); }
+.setup-output { min-width: 0; padding: clamp(1.5rem, 4vw, 2.75rem); }
+.setup-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.setup-meta li { padding: .28rem .65rem; background: var(--raised); border-radius: 5px; color: var(--ink-3); font: .75rem/1.5 var(--font-mono); }
+.setup-output h3 { margin: 1.4rem 0 1rem; font: 600 clamp(1.15rem, 2.4vw, 1.5rem)/1.3 var(--font-mono); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.setup-output ol { margin: 0 0 1.5rem; padding-left: 1.3rem; color: var(--ink-2); }
+.setup-output li { margin-bottom: .55rem; }
+.setup-output li::marker { color: var(--ink-3); font-family: var(--font-mono); font-size: .85em; }
+.setup-warning { display: flex; gap: .75rem; margin: 1.25rem 0 1.5rem; padding: .9rem 1rem; border: 1px solid var(--accent-line); border-radius: var(--radius-control); background: var(--accent-wash); font-size: .9rem; color: var(--ink-2); }
+.setup-warning svg { flex: none; margin-top: .15rem; color: var(--accent); }
+.setup-warning strong { color: var(--ink); }
+
+.setup-output > .button { white-space: normal; text-align: left; }
+.snippet-react { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--code-bg); }
+.setup-output ol a { color: var(--accent); text-underline-offset: 3px; }
+.copy-error:not(:empty) { width: 100%; font-size: .875rem; color: var(--fail); }
+.snippet-react-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .3rem .3rem .9rem; border-bottom: 1px solid var(--line); background: var(--raised); }
+.snippet-react-header p { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; color: var(--ink-2); font-size: .8125rem; }
+.snippet-react-lang { color: var(--ink-3); font: .75rem var(--font-mono); }
+.snippet-react-header button { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .65rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink-3); font: 500 .8125rem/1 var(--font-sans); cursor: pointer; }
+.snippet-react-header button:hover { color: var(--ink); background: var(--surface); border-color: var(--line); }
+.snippet-react-header .done { color: var(--accent); }
+.snippet-react pre { margin: 0; border: 0; border-radius: 0; background: transparent; }
+
+@media (max-width: 980px) {
+  .setup-builder { grid-template-columns: minmax(0, 1fr); }
+  .setup-controls { border-right: 0; border-bottom: 1px solid var(--line); }
+  .setup-controls fieldset { margin-bottom: 0; }
+  .choice-group { grid-template-columns: 1fr 1fr; }
+  .setup-controls, .setup-output { padding: 1.1rem; }
+  .setup-controls fieldset { min-inline-size: 0; }
+}

@@ -20,10 +20,11 @@ export interface EngineGuide {
   notes: string[];
 }
 
+const coreTag = "v0.4.0-alpha.4";
 export const currentReleasePair = {
   core: {
-    tag: "v0.4.0-alpha.2",
-    url: "https://github.com/violetweather/Certael/releases/tag/v0.4.0-alpha.2",
+    tag: coreTag,
+    url: `https://github.com/violetweather/Certael/releases/tag/${coreTag}`,
   },
   agent: {
     tag: "v0.4.0-alpha.1",
@@ -121,18 +122,18 @@ export const engines: EngineGuide[] = [
   {
     slug: "godot",
     name: "Godot",
-    version: "4.7",
-    artifact: "certael-godot-4.7-v0.4.0-alpha.2.zip",
+    version: "4.8",
+    artifact: `certael-godot-4.8-${coreTag}.zip`,
     installPath: "Extract into the project root, then enable Certael under Project Settings → Plugins.",
     language: "gdscript",
     snippet: `if not Certael.initialize():\n    push_error("Certael runtime unavailable")\n    return\n\ngame_network.request_certael_ticket(\n    Certael.create_session_public_key()\n)`,
-    notes: ["No Rust or native compiler required", "The same package supports optional Agent relay", "Your authoritative server must redeem and validate actions"],
+    notes: ["One desktop package supports Godot 4.8 and 4.7", "The same package supports optional Agent relay", "Your authoritative server must redeem and validate actions"],
   },
   {
     slug: "unity",
     name: "Unity",
     version: "6000.3",
-    artifact: "certael-unity-6000.3-v0.4.0-alpha.2.tgz",
+    artifact: `certael-unity-6000.3-${coreTag}.tgz`,
     installPath: "Add the downloaded tarball through Package Manager → Add package from tarball.",
     language: "csharp",
     snippet: `using Certael.Unity;\n\nprivate readonly CertaelClient certael = new();\n\npublic void Begin() => network.RequestCertaelTicket(\n    certael.CreateSessionPublicKey()\n);`,
@@ -142,7 +143,7 @@ export const engines: EngineGuide[] = [
     slug: "unreal",
     name: "Unreal Engine",
     version: "5.8",
-    artifact: "certael-unreal-5.8-v0.4.0-alpha.2.zip",
+    artifact: `certael-unreal-5.8-${coreTag}.zip`,
     installPath: "Extract Certael into <Project>/Plugins/Certael and enable the plugin.",
     language: "cpp",
     snippet: `UCertaelSubsystem* Certael =\n    GetGameInstance()->GetSubsystem<UCertaelSubsystem>();\n\nTArray<uint8> PublicKey =\n    Certael->CreateSessionPublicKey();\nGameNetwork->RequestCertaelTicket(PublicKey);`,

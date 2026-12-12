@@ -1,0 +1,25 @@
+---
+/*
+ * Bento grid. Adapted from "Bento Grid" by Magic UI (https://magicui.design),
+ * listed on 21st.dev (https://21st.dev/@dillionverma/components/bento-grid), MIT License.
+ * Source: https://github.com/magicuidesign/magicui (apps/www/registry/magicui/bento-grid.tsx).
+ * Rebuilt in Astro with plain CSS and Certael tokens. See THIRD_PARTY_NOTICES.md.
+ */
+interface Props { class?: string; label?: string }
+const { class: className, label } = Astro.props;
+---
+
+<div class:list={["bento-grid", className]} role={label ? "list" : undefined} aria-label={label}>
+  <slot />
+</div>
+
+<style>
+  /* Four columns: a 2x2 feature, 2x1 wide cells, and 1x1 cells. The page decides the mix; cell count equals item count. */
+  .bento-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(14.5rem, auto); grid-auto-flow: dense; gap: 1rem; }
+  @media (max-width: 980px) {
+    .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .bento-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  }
+</style>

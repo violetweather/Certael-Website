@@ -1,0 +1,26 @@
+---
+import Icon, { type IconName } from "./Icon.astro";
+import "../styles/content.css";
+
+interface Props {
+  eyebrow: string;
+  icon?: IconName;
+  lead: string;
+  accent?: string;
+  lede?: string;
+}
+const { eyebrow, icon = "SealCheck", lead, accent, lede } = Astro.props;
+const hasAside = Astro.slots.has("aside");
+---
+
+<section class="page-hero">
+  <div class:list={["shell", hasAside && "page-hero-grid"]}>
+    <div class="hero-enter">
+      <p class="eyebrow"><Icon name={icon} size={16} />{eyebrow}</p>
+      <h1>{lead}{accent && <><br /><span class="accent-text">{accent}</span></>}</h1>
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+    </div>
+    {hasAside && <aside class="hero-enter delay"><slot name="aside" /></aside>}
+  </div>
+</section>

@@ -1,0 +1,55 @@
+---
+import Icon from "./Icon.astro";
+import { capabilities } from "../data/site";
+import { capabilityIcons } from "../data/icons";
+import { messages } from "../i18n/messages";
+
+// English-only pages (Core, Status) list every capability, grouped by product.
+const text = messages.en.capability;
+const groups = (["Core", "Agent", "Shared"] as const).map((product) => ({
+  product,
+  items: capabilities.filter((item) => item.product === product),
+}));
+---
+
+<div class="capability-groups">
+  {groups.map((group) => (
+    <section class="capability-group" aria-labelledby={`capability-${group.product.toLowerCase()}`}>
+      <h3 class="group-title" id={`capability-${group.product.toLowerCase()}`}>{group.product === "Shared" ? "Core and Agent" : `Certael ${group.product}`}</h3>
+      <div class="capability-grid">
+        {group.items.map((capability) => (
+          <article class="capability-card">
+            <div class="card-top">
+              <span class="capability-icon"><Icon name={capabilityIcons[capability.title] ?? "CheckCircle"} size={18} /></span>
+              <span class={`status ${capability.status}`}>{text.status[capability.status]}</span>
+            </div>
+            <h4>{capability.title}</h4>
+            <p>{capability.description}</p>
+            <a class="text-link" href={capability.sourceUrl}>{text.verify}<Icon name="ArrowUpRight" size={14} /></a>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  .capability-groups { display: grid; gap: 3rem; }
+  .capability-group { display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr); gap: 1rem 3rem; padding-top: 1.5rem; border-top: 2px solid var(--ink); }
+  .group-title { margin: 0; font-size: 1.05rem; }
+  .capability-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; }
+  .capability-card { display: flex; flex-direction: column; padding: 0 0 1.75rem; }
+  .capability-card:nth-child(n + 3) { padding-top: 1.75rem; border-top: 1px solid var(--line); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .9rem; }
+  .capability-icon { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); color: var(--ink-2); }
+  .capability-card h4 { margin: 0 0 .45rem; font-size: 1.06rem; letter-spacing: -.012em; }
+  .capability-card p { margin: 0 0 .5rem; color: var(--ink-2); font-size: .94rem; }
+  .capability-card .text-link { margin-top: auto; font-size: .9rem; }
+  @media (max-width: 860px) {
+    .capability-group { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .capability-grid { grid-template-columns: 1fr; }
+    .capability-card + .capability-card { padding-top: 1.75rem; border-top: 1px solid var(--line); }
+  }
+</style>

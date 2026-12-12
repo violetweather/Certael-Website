@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
 import { changelog } from "../data/changelog";
 
 const publishedCount = changelog.filter((entry) => entry.availability === "published").length;
@@ -7,17 +9,15 @@ const breakingCount = changelog.filter((entry) => entry.breaking.length > 0).len
 const products = ["Core", "Agent"] as const;
 ---
 
-<BaseLayout title="Certael changelog — Core and Agent release history" description="Every Certael Core and Agent update, including implementations, fixes, breaking changes, and migration instructions.">
-  <section class="page-hero shell">
-    <p class="eyebrow">Release history</p>
-    <h1>Every update.<br /><span class="gradient-text">No hidden breaks.</span></h1>
-    <p class="lede">A complete history of public Core and Agent tags. Each entry separates new implementations, fixes, breaking changes, and the steps developers need to migrate safely.</p>
-    <div class="changelog-stats" aria-label="Changelog summary">
-      <span><strong>{changelog.length}</strong> tracked tags</span>
-      <span><strong>{publishedCount}</strong> published releases</span>
-      <span><strong>{breakingCount}</strong> updates with breaking changes</span>
-    </div>
-  </section>
+<BaseLayout title="Certael changelog | Core and Agent release history" description="Every Certael Core and Agent update, including implementations, fixes, breaking changes, and migration instructions.">
+  <PageHero eyebrow="Release history" icon="ClockCounterClockwise" lead="Core and Agent" accent="changelog"
+    lede="Review features, fixes and breaking changes before you upgrade. Each release includes migration notes where available.">
+    <ul class="hero-facts" slot="aside" aria-label="Changelog summary">
+      <li><span>Tracked tags</span><strong class="mono">{changelog.length}</strong></li>
+      <li><span>Published releases</span><strong class="mono">{publishedCount}</strong></li>
+      <li><span>Updates with breaking changes</span><strong class="mono">{breakingCount}</strong></li>
+    </ul>
+  </PageHero>
 
   <section class="section-tight shell">
     <nav class="changelog-jump" aria-label="Filter changelog by product">
@@ -25,11 +25,11 @@ const products = ["Core", "Agent"] as const;
       <a href="#agent-releases">Agent</a>
       <a href="#upgrade-policy">Upgrade policy</a>
     </nav>
-    <div class="callout"><strong>Pre-1.0 rule:</strong> an alpha tag can contain breaking changes. Install Core and Agent as the documented pair, replace complete packages, and read both products’ entries before upgrading a protected game.</div>
+    <div class="callout"><Icon name="Warning" size={18} /><p><strong>Pre-1.0 rule.</strong> An alpha tag can contain breaking changes. Install Core and Agent as the documented pair, replace complete packages, and read both products' entries before you upgrade a protected game.</p></div>
   </section>
 
-  <section class="section shell" id="all-releases">
-    <div class="split-heading"><div><p class="eyebrow">Complete timeline</p><h2>Core and Agent,<br />side by side.</h2></div><p>Each product now has its own newest-first lane, so paired releases can be compared without moving back and forth through one mixed timeline. “Tag only” means no supported downloadable GitHub release was published.</p></div>
+  <section class="section shell ruled" id="all-releases">
+    <div class="split-heading"><h2>Core and Agent,<br />side by side.</h2><p>Each product has its own newest-first lane, so you can compare paired releases without moving back and forth through one mixed timeline. "Tag only" means no supported downloadable GitHub release was published.</p></div>
     <div class="changelog-columns">
       {products.map((product) => {
         const entries = changelog.filter((entry) => entry.product === product);
@@ -53,13 +53,13 @@ const products = ["Core", "Agent"] as const;
                       <h3>{entry.version}</h3>
                       <p>{entry.summary}</p>
                     </div>
-                    <div class="changelog-links"><a href={entry.releaseUrl}>View {entry.availability === "published" ? "release" : "tag"} ↗</a>{entry.compareUrl && <a href={entry.compareUrl}>Source comparison ↗</a>}</div>
+                    <div class="changelog-links"><a href={entry.releaseUrl}>View {entry.availability === "published" ? "release" : "tag"}<Icon name="ArrowUpRight" size={13} /></a>{entry.compareUrl && <a href={entry.compareUrl}>Source comparison<Icon name="ArrowUpRight" size={13} /></a>}</div>
                   </header>
                   <div class="change-groups">
-                    <section><h4><span class="change-icon implemented" aria-hidden="true">+</span> Implemented</h4><ul>{entry.implemented.map((item) => <li>{item}</li>)}</ul></section>
-                    <section><h4><span class="change-icon fixes" aria-hidden="true">✓</span> Fixes</h4>{entry.fixes.length > 0 ? <ul>{entry.fixes.map((item) => <li>{item}</li>)}</ul> : <p class="empty-change">No fixes declared for this update.</p>}</section>
-                    <section class={entry.breaking.length > 0 ? "breaking-group" : ""}><h4><span class="change-icon breaking" aria-hidden="true">!</span> Breaking changes</h4>{entry.breaking.length > 0 ? <ul>{entry.breaking.map((item) => <li>{item}</li>)}</ul> : <p class="empty-change">No breaking changes declared.</p>}</section>
-                    <section><h4><span class="change-icon migration" aria-hidden="true">→</span> Migration</h4><ul>{entry.migration.map((item) => <li>{item}</li>)}</ul></section>
+                    <section><h4><Icon name="Plus" size={14} class="change-icon implemented" />Implemented</h4><ul>{entry.implemented.map((item) => <li>{item}</li>)}</ul></section>
+                    <section><h4><Icon name="Check" size={14} class="change-icon fixes" />Fixes</h4>{entry.fixes.length > 0 ? <ul>{entry.fixes.map((item) => <li>{item}</li>)}</ul> : <p class="empty-change">No fixes declared for this update.</p>}</section>
+                    <section class={entry.breaking.length > 0 ? "breaking-group" : ""}><h4><Icon name="Warning" size={14} class="change-icon breaking" />Breaking changes</h4>{entry.breaking.length > 0 ? <ul>{entry.breaking.map((item) => <li>{item}</li>)}</ul> : <p class="empty-change">No breaking changes declared.</p>}</section>
+                    <section><h4><Icon name="ArrowRight" size={14} class="change-icon migration" />Migration</h4><ul>{entry.migration.map((item) => <li>{item}</li>)}</ul></section>
                   </div>
                 </article>
               ))}
@@ -70,11 +70,59 @@ const products = ["Core", "Agent"] as const;
     </div>
   </section>
 
-  <section class="section shell" id="upgrade-policy">
-    <div class="split-heading"><div><p class="eyebrow">Maintenance contract</p><h2>How this page stays useful.</h2></div><p>Every future public tag must add a changelog entry before the website deploys.</p></div>
+  <section class="section shell ruled" id="upgrade-policy">
+    <div class="split-heading"><h2>How this page stays useful.</h2><p>Every future public tag must add a changelog entry before the website deploys.</p></div>
     <div class="prose-grid">
-      <article class="prose-card"><h3>Every entry must state</h3><ul><li>What was implemented</li><li>What defects were fixed</li><li>Every incompatible API, protocol, storage, packaging, or operational change</li><li>Exact migration or rollback guidance</li></ul></article>
+      <article class="prose-card"><h3>Every entry must state</h3><ul class="check-list"><li>What was implemented</li><li>What defects were fixed</li><li>Every incompatible API, protocol, storage, packaging, or operational change</li><li>Exact migration or rollback guidance</li></ul></article>
       <article class="prose-card"><h3>Source of truth</h3><p>This page is a developer-friendly release index. The signed artifacts, repository tags, security contracts, compatibility manifests, database migrations, and engine API documentation remain normative.</p></article>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .availability { display: inline-flex; align-items: center; gap: .35rem; padding: .18rem .6rem; border: 1px solid color-mix(in oklch, currentColor 40%, transparent); border-radius: 999px; font: 500 .75rem/1.45 var(--font-mono); white-space: nowrap; }
+  .availability::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; }
+  .availability.published { color: var(--ok); }
+  .availability.tag-only { color: var(--warn); }
+  .hero-facts strong { color: var(--ink); font-weight: 500; }
+  .changelog-jump { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+  .changelog-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: .9rem; transition: border-color .2s var(--ease-out), color .2s var(--ease-out); }
+  .changelog-jump a:hover { border-color: var(--accent); color: var(--ink); }
+  .changelog-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+  .changelog-column { min-width: 0; scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .changelog-column-header { position: sticky; top: calc(var(--header-h) + .75rem); z-index: 4; display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; padding: 1rem 1.25rem; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-soft); }
+  .changelog-column-header p { margin: 0 0 .3rem; color: var(--ink-3); font-size: .8125rem; }
+  .changelog-column-header h3 { margin: 0; font-size: 1.35rem; }
+  .changelog-column-header > span { flex: none; color: var(--ink-3); font: .8125rem var(--font-mono); }
+  .product-core .changelog-column-header { border-top: 2px solid var(--ink); }
+  .product-agent .changelog-column-header { border-top: 2px dashed var(--line-strong); }
+  .release-version-nav { display: flex; gap: .4rem; margin-bottom: .75rem; padding-bottom: .35rem; overflow-x: auto; scrollbar-width: thin; }
+  .release-version-nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .6rem; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); color: var(--ink-3); font: .8125rem var(--font-mono); text-decoration: none; }
+  .release-version-nav a:hover { border-color: var(--line-strong); color: var(--ink); }
+  .changelog-list { display: grid; gap: 1rem; }
+  .changelog-entry { scroll-margin-top: calc(var(--header-h) + 6rem); border: 1px solid var(--line); border-radius: var(--radius-panel); overflow: hidden; background: var(--surface); }
+  .changelog-entry-header { display: grid; gap: 1.1rem; padding: 1.5rem; border-bottom: 1px solid var(--line); }
+  .changelog-entry-header h3 { margin: .85rem 0 .5rem; font: 500 clamp(1.5rem, 3.4vw, 2rem)/1.05 var(--font-mono); letter-spacing: -.04em; }
+  .changelog-entry-header p { margin: 0; color: var(--ink-2); }
+  .changelog-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; color: var(--ink-3); font: .8125rem var(--font-mono); }
+  .changelog-meta > span:first-child { color: var(--ink); }
+  .changelog-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+  .changelog-links a { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; color: var(--accent); font-size: .875rem; text-decoration: none; }
+  .changelog-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .change-groups section { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line); }
+  .change-groups section:last-child { border-bottom: 0; }
+  .change-groups h4 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .75rem; color: var(--ink); font: 600 .875rem var(--font-sans); }
+  .change-groups :global(.change-icon) { color: var(--ink-3); }
+  .change-groups :global(.change-icon.implemented) { color: var(--accent); }
+  .change-groups ul { margin: 0; padding-left: 1.1rem; }
+  .change-groups li, .empty-change { margin: 0 0 .45rem; color: var(--ink-2); font-size: .875rem; }
+  .change-groups li::marker { color: var(--ink-3); }
+  .empty-change { color: var(--ink-3); }
+  .breaking-group { background: color-mix(in oklch, var(--fail) 6%, transparent); }
+  .breaking-group h4, .change-groups .breaking-group :global(.change-icon) { color: var(--fail); }
+  @media (max-width: 860px) {
+    .changelog-columns { grid-template-columns: 1fr; }
+    .changelog-column-header { position: static; }
+    .changelog-column + .changelog-column { margin-top: 2rem; }
+  }
+</style>

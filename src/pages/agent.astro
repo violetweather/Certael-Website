@@ -1,5 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import CodeTabs from "../components/ui/CodeTabs.astro";
+import Icon from "../components/Icon.astro";
 import { currentReleasePair } from "../data/site";
 const windowsInstall = `Set-ExecutionPolicy -Scope Process Bypass
 .\\install\\install.ps1`;
@@ -22,70 +25,98 @@ const protectedLaunch = [
 ].join("\n");
 ---
 
-<BaseLayout title="Certael Agent — Optional user-mode integrity companion" description="Add fresh signed integrity evidence to Certael protected modes without a kernel driver.">
-  <section class="page-hero shell">
-    <p class="eyebrow">Certael Agent · Optional</p>
-    <h1>Observe more.<br /><span class="gradient-text">Trust carefully.</span></h1>
-    <p class="lede">Agent is a separately installed user-mode companion. It launches approved builds and signs fresh integrity observations for the authoritative server—without becoming gameplay authority.</p>
-    <div class="button-row"><a class="button primary" href="#install">Install Agent</a><a class="button secondary" href={currentReleasePair.agent.url}>Download {currentReleasePair.agent.tag} ↗</a></div>
-  </section>
+<BaseLayout title="Certael Agent | Optional user-mode integrity companion" description="Add fresh signed integrity evidence to Certael protected modes without a kernel driver.">
+  <PageHero eyebrow="Certael Agent, optional" icon="Fingerprint" lead="Check the build" accent="at launch."
+    lede="Agent launches approved game builds and sends signed reports to your server. It runs in user mode without a kernel driver.">
+    <div class="button-row">
+      <a class="button primary" href="#install">Install Agent<Icon name="ArrowDown" size={16} /></a>
+      <a class="button secondary" href={currentReleasePair.agent.url}>Download {currentReleasePair.agent.tag}<Icon name="ArrowUpRight" size={15} /></a>
+    </div>
+    <ul class="hero-facts" slot="aside">
+      <li><span>Supported release</span><a class="mono" href={currentReleasePair.agent.url}>{currentReleasePair.agent.tag}</a></li>
+      <li><span>Pairs with Core</span><a class="mono" href={currentReleasePair.core.url}>{currentReleasePair.core.tag}</a></li>
+      <li><span>Kernel driver</span><span>None</span></li>
+    </ul>
+  </PageHero>
+
   <section class="section shell">
-    <div class="flow">
-      <article><h3>Launch</h3><p>Agent starts an approved game build and establishes private inherited process handles.</p></article>
-      <article><h3>Bind</h3><p>The trusted server issues a signed policy, short-lived grant, and signed whole-build manifest bound to this build and Agent key.</p></article>
-      <article><h3>Challenge</h3><p>Fresh server nonces prevent old integrity reports from being replayed as current evidence.</p></article>
-      <article><h3>Report</h3><p>The server verifies the signed report chain and classifies the result as client-only evidence.</p></article>
-    </div>
+    <ol class="flow" aria-label="Agent session path">
+      <li><h3>Launch<Icon name="ArrowRight" size={16} /></h3><p>Agent starts an approved game build and establishes private inherited process handles.</p></li>
+      <li><h3>Bind<Icon name="ArrowRight" size={16} /></h3><p>The trusted server issues a signed policy, short-lived grant, and signed whole-build manifest bound to this build and Agent key.</p></li>
+      <li><h3>Challenge<Icon name="ArrowRight" size={16} /></h3><p>Fresh server nonces prevent old integrity reports from being replayed as current evidence.</p></li>
+      <li><h3>Report<Icon name="CheckCircle" size={16} /></h3><p>The server verifies the signed report chain and classifies the result as client-only evidence.</p></li>
+    </ol>
   </section>
-  <section class="section shell" id="install">
-    <div class="split-heading"><div><p class="eyebrow">Installation</p><h2>One Agent per computer.</h2></div><p>Download the matching {currentReleasePair.agent.tag} archive. The game does not copy Agent into its directory; the installer places a stable launcher and versioned binary in protected system locations.</p></div>
+
+  <section class="section shell ruled" id="install">
+    <div class="split-heading reveal"><h2>One Agent per computer.</h2><p>Download the matching {currentReleasePair.agent.tag} archive. The game does not copy Agent into its directory. The installer places a stable launcher and a versioned binary in protected system locations.</p></div>
     <div class="prose-grid">
-      <article class="prose-card"><p class="eyebrow">Windows 11 x64</p><h3>Elevated PowerShell</h3><ol><li>Extract <code>certael-agent-windows-x86_64.zip</code>.</li><li>Open PowerShell as Administrator in the extracted folder.</li><li>Run the included installer.</li></ol><pre tabindex="0" aria-label="Windows Agent installation commands"><code>{windowsInstall}</code></pre><p>Launcher: <code>C:\Program Files\Certael\certael-agent.exe</code></p></article>
-      <article class="prose-card"><p class="eyebrow">Ubuntu 24.04 / macOS 15</p><h3>Root installation</h3><ol><li>Extract the matching x64 or arm64 archive.</li><li>Open a terminal in the extracted folder.</li><li>Run the included installer.</li></ol><pre tabindex="0" aria-label="Linux and macOS Agent installation commands"><code>{unixInstall}</code></pre><p>Launcher: <code>/usr/local/bin/certael-agent</code></p></article>
+      <article class="prose-card reveal"><p class="card-label"><Icon name="WindowsLogo" size={15} />Windows 11 x64</p><h3>Elevated PowerShell</h3><ol><li>Extract <code>certael-agent-windows-x86_64.zip</code>.</li><li>Open PowerShell as Administrator in the extracted folder.</li><li>Run the included installer.</li></ol>
+        <CodeTabs label="Windows Agent installation commands" tabs={[{ label: "PowerShell, as Administrator", code: windowsInstall, language: "powershell" }]} />
+        <p>Launcher: <code>C:\Program Files\Certael\certael-agent.exe</code></p></article>
+      <article class="prose-card reveal"><p class="card-label"><Icon name="LinuxLogo" size={15} />Ubuntu 24.04 and macOS 15</p><h3>Root installation</h3><ol><li>Extract the matching x64 or arm64 archive.</li><li>Open a terminal in the extracted folder.</li><li>Run the included installer.</li></ol>
+        <CodeTabs label="Linux and macOS Agent installation commands" tabs={[{ label: "Terminal, as root", code: unixInstall, language: "sh" }]} />
+        <p>Launcher: <code>/usr/local/bin/certael-agent</code></p></article>
     </div>
-    <div class="callout">Installation does not require a global trust store. Each game is registered separately with publisher-signed public trust material. Never place a signing private key on a player computer or inside the game project.</div>
+    <div class="callout"><Icon name="Key" size={18} /><p>Installation does not require a global trust store. Each game is registered separately with publisher-signed public trust material. Never place a signing private key on a player computer or inside the game project.</p></div>
   </section>
-  <section class="section shell" id="register">
-    <div class="split-heading"><div><p class="eyebrow">Game registration</p><h2>Add each protected game.</h2></div><p>The game publisher distributes a signed registration, a publisher public trust store, a trusted update root, and the installed game root. Agent verifies and isolates them by registration ID.</p></div>
+
+  <section class="section shell ruled" id="register">
+    <div class="split-heading reveal"><h2>Add each protected game.</h2><p>The game publisher distributes a signed registration, a publisher public trust store, a trusted update root, and the installed game root. Agent verifies them and isolates them by registration ID.</p></div>
+    <CodeTabs label="Game registration command" tabs={[
+      { label: "Windows, as Administrator", code: windowsRegister, language: "powershell" },
+      { label: "Linux and macOS, as root", code: unixRegister, language: "sh" },
+    ]} />
+    <div class="callout"><Icon name="ArrowsClockwise" size={18} /><p>To rotate registration or trust material, run <code>update-game-registration</code> with the same four arguments. Agent verifies the replacement before it switches atomically.</p></div>
+  </section>
+
+  <section class="section shell ruled" id="launch">
+    <div class="split-heading reveal"><h2>Let Agent start the export.</h2><p>Launch protected online modes through Agent. Start ordinary offline or Agent-disabled modes directly.</p></div>
+    <CodeTabs label="Protected game launch command" tabs={[{ label: "Protected launch", code: protectedLaunch, language: "sh" }]} />
     <div class="prose-grid">
-      <article class="prose-card"><p class="eyebrow">Windows</p><h3>Register as Administrator</h3><pre tabindex="0" aria-label="Windows game registration command"><code>{windowsRegister}</code></pre></article>
-      <article class="prose-card"><p class="eyebrow">Linux / macOS</p><h3>Register as root</h3><pre tabindex="0" aria-label="Unix game registration command"><code>{unixRegister}</code></pre></article>
+      <article class="prose-card reveal"><h3>Server prerequisites</h3><ul class="check-list"><li>Core {currentReleasePair.core.tag}</li><li>A registered signed whole-build manifest</li><li>A tenant-bound signed Agent policy</li><li>A fresh, short-lived launch grant</li><li>Heartbeat, report, and signed revocation handling</li></ul></article>
+      <article class="prose-card reveal"><h3>Upgrading from older Agent alphas</h3><ul><li>Stop the old Agent and game first.</li><li>Install the entire {currentReleasePair.agent.tag} archive. Do not overwrite only the executable.</li><li>Create and install a signed per-game registration. The old global trust-store layout is retired.</li><li>Deploy Core {currentReleasePair.core.tag} and register a signed whole-build manifest.</li><li>Start a new session. Do not reuse an old policy, grant, registration, or Agent session.</li></ul></article>
     </div>
-    <div class="callout">To rotate registration or trust material, use <code>update-game-registration</code> with the same four arguments. Agent verifies the replacement before switching atomically.</div>
   </section>
-  <section class="section shell" id="launch">
-    <div class="split-heading"><div><p class="eyebrow">Protected launch</p><h2>Let Agent start the export.</h2></div><p>Launch protected online modes through Agent. Start ordinary offline or Agent-disabled modes directly.</p></div>
-    <pre tabindex="0" aria-label="Protected game launch command"><code>{protectedLaunch}</code></pre>
+
+  <section class="section shell ruled" id="health">
+    <div class="split-heading reveal"><h2>State developers can act on.</h2><p>The game and Agent UI receive the same bounded session state. Protected queues can fail closed without pretending every client-side observation is proof of cheating.</p></div>
     <div class="prose-grid">
-      <article class="prose-card"><h3>Server prerequisites</h3><ul><li>Core {currentReleasePair.core.tag}</li><li>A registered signed whole-build manifest</li><li>A tenant-bound signed Agent policy</li><li>A fresh, short-lived launch grant</li><li>Heartbeat, report, and signed revocation handling</li></ul></article>
-      <article class="prose-card"><h3>Upgrading from older Agent alphas</h3><ul><li>Stop the old Agent and game first.</li><li>Install the entire {currentReleasePair.agent.tag} archive; do not overwrite only the executable.</li><li>Create and install a signed per-game registration; the old global trust-store layout is retired.</li><li>Deploy Core {currentReleasePair.core.tag} and register a signed whole-build manifest.</li><li>Start a new session. Do not reuse an old policy, grant, registration, or Agent session.</li></ul></article>
+      <article class="prose-card reveal"><h3>Timed states</h3><ul class="state-list"><li><code>ready</code> and <code>protected</code></li><li><code>degraded</code> and <code>lost</code></li><li><code>expired</code> and <code>revoked</code></li><li><code>update_required</code></li></ul></article>
+      <article class="prose-card reveal"><h3>Safe recovery</h3><ul><li>Signed revocation on logout, match exit, account switch, or server migration</li><li>Trusted update metadata and staged automatic activation</li><li>Rollback to the last known-good Agent version</li><li>GUI actions backed by live registry and session state</li></ul></article>
     </div>
   </section>
-  <section class="section shell" id="health">
-    <div class="split-heading"><div><p class="eyebrow">Live protection</p><h2>State developers can act on.</h2></div><p>The game and Agent UI receive the same bounded session state. Protected queues can fail closed without pretending every client-side observation is proof of cheating.</p></div>
+
+  <section class="section shell ruled" id="troubleshooting">
+    <div class="split-heading reveal"><h2>Diagnose the actual boundary.</h2><p>Agent rejects malformed or unverified admission data. The current release names the failed component, so developers do not weaken the protocol limit or guess at the cause.</p></div>
+    <div class="trouble-grid">
+      <article class="trouble"><h3><Icon name="WarningCircle" size={18} />Windows says the environment is invalid</h3><p>This was a launch defect in Agent v0.3.0-alpha.1 on systems exposing undocumented pseudo-environment entries such as <code>=::</code>. Install the complete {currentReleasePair.agent.tag} Windows archive and relaunch through the installed Agent. A PowerShell environment-clearing wrapper is no longer required.</p></article>
+      <article class="trouble"><h3><Icon name="WarningCircle" size={18} />A launch-bundle component is rejected</h3><p>Relay the server-returned signed policy, launch grant, and build manifest as raw Protobuf bytes, not the whole API response and not undecoded Base64 text. Read the named component in the error. Do not increase the 64 KiB limit.</p></article>
+      <article class="trouble"><h3><Icon name="WarningCircle" size={18} />The game says Agent is bound too early</h3><p>Show "integrity monitoring active" only after the engine binding method returns success and Agent reports <code>ready</code>. Sending the bundle is not the same as completing verification.</p></article>
+      <article class="trouble"><h3><Icon name="WarningCircle" size={18} />Core reports AGENT_HEALTH_INVALID after a valid bundle</h3><p>Core v0.3.0-alpha.1 incorrectly required <code>last_report_at_unix</code> in the initial health frame even though canonical protobuf omits a zero timestamp. Install the complete Core {currentReleasePair.core.tag} engine package and Agent {currentReleasePair.agent.tag}. Current Godot builds report the specific admission channel or rejection reason instead.</p></article>
+      <article class="trouble"><h3><Icon name="WarningCircle" size={18} />The detailed error still reports empty claims</h3><p>Confirm the API response fields were extracted unchanged: signed policy field 2, signed launch grant field 3, and signed build manifest field 5. Log sizes and hashes, not secret or player-bearing payload contents, at both server and game relay boundaries.</p></article>
+    </div>
+  </section>
+
+  <section class="section shell ruled">
+    <div class="split-heading reveal"><h2>Purposefully limited.</h2><p>Agent checks the protected game context. It is not a general surveillance tool and has no kernel component.</p></div>
     <div class="prose-grid">
-      <article class="prose-card"><h3>Timed states</h3><ul><li><code>ready</code> and <code>protected</code></li><li><code>degraded</code> and <code>lost</code></li><li><code>expired</code> and <code>revoked</code></li><li><code>update_required</code></li></ul></article>
-      <article class="prose-card"><h3>Safe recovery</h3><ul><li>Signed revocation on logout, match exit, account switch, or server migration</li><li>Trusted update metadata and staged automatic activation</li><li>Rollback to the last known-good Agent version</li><li>GUI actions backed by live registry and session state</li></ul></article>
+      <article class="prose-card reveal"><h3>Agent may report</h3><ul class="check-list"><li>Approved whole-build file hashes</li><li>Game executable identity</li><li>Game and Agent process relationship</li><li>Loaded image basenames</li><li>Debugger observation, probe health, and timed protection state</li></ul></article>
+      <article class="prose-card reveal"><h3>Agent does not collect</h3><ul class="cross-list"><li>Keystrokes or screenshots</li><li>Window titles or unrelated processes</li><li>Network history or raw memory</li><li>Usernames, email, or full command lines</li><li>Arbitrary files outside the approved game</li></ul></article>
     </div>
-  </section>
-  <section class="section shell" id="troubleshooting">
-    <div class="split-heading"><div><p class="eyebrow">Troubleshooting</p><h2>Diagnose the actual boundary.</h2></div><p>Agent rejects malformed or unverified admission data. The current release names the failed component so developers do not weaken the protocol limit or guess at the cause.</p></div>
-    <div class="prose-grid">
-      <article class="prose-card"><h3>Windows says the environment is invalid</h3><p>This was a launch defect in Agent v0.3.0-alpha.1 on systems exposing undocumented pseudo-environment entries such as <code>=::</code>. Install the complete {currentReleasePair.agent.tag} Windows archive and relaunch through the installed Agent. A PowerShell environment-clearing wrapper is no longer required.</p></article>
-      <article class="prose-card"><h3>A launch-bundle component is rejected</h3><p>Relay the server-returned signed policy, launch grant, and build manifest as raw Protobuf bytes—not the whole API response and not undecoded Base64 text. Read the named component in the error. Do not increase the 64 KiB limit.</p></article>
-      <article class="prose-card"><h3>The game says Agent is bound too early</h3><p>Show “integrity monitoring active” only after the engine binding method returns success and Agent reports <code>ready</code>. Sending the bundle is not the same as completing verification.</p></article>
-      <article class="prose-card"><h3>Core reports AGENT_HEALTH_INVALID after a valid bundle</h3><p>Core v0.3.0-alpha.1 incorrectly required <code>last_report_at_unix</code> in the initial health frame even though canonical protobuf omits a zero timestamp. Install the complete Core {currentReleasePair.core.tag} engine package and Agent {currentReleasePair.agent.tag}. Current Godot builds report the specific admission channel or rejection reason instead.</p></article>
-      <article class="prose-card"><h3>The detailed error still reports empty claims</h3><p>Confirm the API response fields were extracted unchanged: signed policy field 2, signed launch grant field 3, and signed build manifest field 5. Log sizes and hashes—not secret or player-bearing payload contents—at both server and game relay boundaries.</p></article>
-    </div>
-  </section>
-  <section class="section shell">
-    <div class="split-heading"><div><p class="eyebrow">Privacy boundary</p><h2>Purposefully limited.</h2></div><p>Agent checks the protected game context. It is not a general surveillance tool and has no kernel component.</p></div>
-    <div class="prose-grid">
-      <article class="prose-card"><h3>Agent may report</h3><ul><li>Approved whole-build file hashes</li><li>Game executable identity</li><li>Game/Agent process relationship</li><li>Loaded image basenames</li><li>Debugger observation, probe health, and timed protection state</li></ul></article>
-      <article class="prose-card"><h3>Agent does not collect</h3><ul><li>Keystrokes or screenshots</li><li>Window titles or unrelated processes</li><li>Network history or raw memory</li><li>Usernames, email, or full command lines</li><li>Arbitrary files outside the approved game</li></ul></article>
-    </div>
-  </section>
-  <section class="section shell">
-    <div class="callout"><strong>Enforcement rule:</strong> a valid Agent report can support observation, sampling, queue restriction, kick, temporary suspension, or manual review according to game policy. Agent-only evidence must never independently produce a permanent account punishment.</div>
+    <div class="callout"><Icon name="Scales" size={18} /><p><strong>Enforcement rule.</strong> A valid Agent report can support observation, sampling, queue restriction, kick, temporary suspension, or manual review according to game policy. Agent-only evidence must never independently produce a permanent account punishment.</p></div>
   </section>
 </BaseLayout>
+
+<style>
+  .callout p { margin: 0; }
+  .trouble-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; border-top: 1px solid var(--line); }
+  .trouble { padding: 1.6rem 0; border-bottom: 1px solid var(--line); }
+  .trouble h3 { display: flex; gap: .6rem; margin-bottom: .6rem; font-size: 1.06rem; }
+  .trouble h3 :global(svg) { flex: none; margin-top: .2rem; color: var(--ink-3); }
+  .trouble p { margin: 0; color: var(--ink-2); font-size: .94rem; }
+  .state-list code { font-size: .85em; }
+  @media (max-width: 760px) {
+    .trouble-grid { grid-template-columns: 1fr; }
+  }
+</style>

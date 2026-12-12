@@ -1,52 +1,100 @@
 ---
 import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { homePath, type Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
+interface Props { lang?: Locale }
+const { lang = "en" } = Astro.props;
+const nav = messages[lang].nav;
 const base = import.meta.env.BASE_URL;
 const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
+const links = [
+  ["core/", nav.core], ["agent/", nav.agent], ["engines/", nav.engines], ["docs/", nav.docs],
+  ["changelog/", nav.changelog], ["security/", nav.security], ["status/", nav.status],
+] as const;
+const current = Astro.url.pathname;
 ---
 
 <header class="site-header">
-  <a class="brand-link" href={href("")} aria-label="Certael home"><Logo /></a>
-  <nav class="desktop-nav" aria-label="Primary navigation">
-    <a href={href("docs/")}>Docs</a>
-    <a href={href("core/")}>Core</a>
-    <a href={href("agent/")}>Agent</a>
-    <a href={href("engines/")}>Engines</a>
-    <a href={href("changelog/")}>Changelog</a>
-    <a href={href("security/")}>Security</a>
-    <a href={href("status/")}>Status</a>
-  </nav>
-  <a class="header-cta" href={href("get-started/")}>Install <span aria-hidden="true">↗</span></a>
-  <details class="mobile-menu">
-    <summary aria-label="Open navigation">Menu</summary>
-    <nav aria-label="Mobile navigation">
-      <a href={href("docs/")}>Docs</a>
-      <a href={href("core/")}>Core</a>
-      <a href={href("agent/")}>Agent</a>
-      <a href={href("engines/")}>Engines</a>
-      <a href={href("changelog/")}>Changelog</a>
-      <a href={href("security/")}>Security</a>
-      <a href={href("status/")}>Status</a>
-      <a href={href("get-started/")}>Install Certael</a>
+  <div class="site-header-inner">
+    <a class="brand-link" href={href(homePath(lang))} aria-label={nav.home}><Logo /></a>
+    <nav class="desktop-nav" aria-label={nav.primary}>
+      {links.map(([path, label]) => (
+        <a href={href(path)} aria-current={current.startsWith(href(path)) ? "page" : undefined}>{label}</a>
+      ))}
     </nav>
-  </details>
+    <div class="header-actions">
+      <a class="source-link" href="https://github.com/violetweather/Certael" aria-label={messages[lang].footer.coreGithub}><Icon name="GithubLogo" size={22} /></a>
+      <ThemeToggle toLight={nav.themeToLight} toDark={nav.themeToDark} />
+      <a class="button primary header-cta" href={href("get-started/")}>{nav.installFull}<Icon name="ArrowRight" size={16} /></a>
+      <details class="mobile-menu">
+        <summary><Icon name="List" size={18} /><span>{nav.menu}</span></summary>
+        <nav aria-label={nav.mobile}>
+          {links.map(([path, label]) => (
+            <a href={href(path)} aria-current={current.startsWith(href(path)) ? "page" : undefined}>{label}</a>
+          ))}
+          <a class="mobile-cta" href={href("get-started/")}>{nav.installFull}</a>
+        </nav>
+      </details>
+    </div>
+  </div>
 </header>
 
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>(".mobile-menu");
+  if (menu) {
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+    const closeOutside = (event: Event) => {
+      if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener("click", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+  }
+</script>
+
 <style>
-  .site-header { width: min(calc(100% - 2rem), 1240px); margin: 1rem auto 0; min-height: 4rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: .65rem .8rem .65rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); position: sticky; top: .75rem; z-index: 40; }
-  .brand-link { width: fit-content; text-decoration: none; }
-  nav { display: flex; align-items: center; gap: 1.15rem; }
-  nav a { color: var(--muted); text-decoration: none; font: 500 .75rem/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; transition: color .2s ease; }
-  nav a:hover, nav a:focus-visible { color: var(--text); }
-  .header-cta { justify-self: end; border-radius: 9px; padding: .7rem 1rem; background: var(--text); color: #111116; text-decoration: none; font: 650 .74rem/1 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
-  .mobile-menu { display: none; position: relative; justify-self: end; }
-  .mobile-menu summary { min-width: 48px; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--line-bright); border-radius: 8px; color: var(--text); cursor: pointer; list-style: none; font-weight: 650; }
+  .source-link { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink-2); border-radius: var(--radius-control); }
+  .source-link:hover { color: var(--ink); background: var(--raised); }
+  .site-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--line); background: var(--canvas); }
+  @supports not (background: color-mix(in oklch, red, blue)) { .site-header { background: var(--canvas); } }
+  .site-header-inner { width: min(calc(100% - 2 * var(--frame)), var(--page)); height: var(--header-h); margin-inline: auto; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.5rem; }
+  .brand-link { width: fit-content; min-height: 44px; display: inline-flex; align-items: center; border-radius: var(--radius-control); text-decoration: none; }
+  .desktop-nav { display: flex; align-items: center; justify-content: center; gap: clamp(.1rem, .45vw, .55rem); }
+  .desktop-nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .7rem; border-radius: var(--radius-control); color: var(--ink-2); text-decoration: none; font: 500 .9rem/1 var(--font-sans); white-space: nowrap; transition: color .2s var(--ease-out), background-color .2s var(--ease-out); }
+  .desktop-nav a:hover { color: var(--ink); background: var(--raised); }
+  .desktop-nav a[aria-current="page"] { color: var(--ink); }
+  .desktop-nav a[aria-current="page"]::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: -15px; height: 2px; border-radius: 2px; background: var(--accent); }
+  .header-actions { display: flex; align-items: center; gap: .1rem; }
+  .header-cta { margin-left: .85rem; min-height: 44px; padding: .5rem .9rem; font-size: .875rem; }
+  .mobile-menu { display: none; position: relative; }
+  .mobile-menu summary { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; gap: .45rem; padding: 0 .85rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); cursor: pointer; list-style: none; font-weight: 550; font-size: .9rem; }
   .mobile-menu summary::-webkit-details-marker { display: none; }
-  .mobile-menu nav { position: absolute; top: calc(100% + .7rem); right: 0; width: min(280px, calc(100vw - 2rem)); display: grid; gap: 0; padding: .5rem; border: 1px solid var(--line-bright); border-radius: 10px; background: var(--panel-2); }
-  .mobile-menu nav a { min-height: 44px; display: flex; align-items: center; padding: .6rem .7rem; color: var(--subtle); text-decoration: none; }
-  .mobile-menu nav a:hover, .mobile-menu nav a:focus-visible { color: var(--text); background: var(--panel); }
-  @media (max-width: 760px) {
-    .site-header { grid-template-columns: 1fr auto; }
+  .mobile-menu[open] summary { border-color: var(--ink-3); }
+  .mobile-menu nav { position: absolute; top: calc(100% + .6rem); right: 0; width: min(18rem, calc(100vw - 2 * var(--frame))); max-height: calc(100dvh - var(--header-h) - 1rem); overflow-y: auto; display: grid; padding: .4rem; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-frame); }
+  .mobile-menu nav a { min-height: 44px; display: flex; align-items: center; padding: .55rem .75rem; border-radius: var(--radius-control); color: var(--ink-2); text-decoration: none; }
+  .mobile-menu nav a:hover, .mobile-menu nav a[aria-current="page"] { color: var(--ink); background: var(--raised); }
+  .mobile-menu nav .mobile-cta { margin-top: .35rem; justify-content: center; background: var(--ink); color: var(--canvas); font-weight: 560; }
+  .mobile-menu nav .mobile-cta:hover { background: var(--ink); color: var(--canvas); }
+  @media (max-width: 389px) { .source-link { display: none; } }
+  @media (max-width: 560px) { .site-header-inner { gap: .3rem; } .mobile-menu summary { padding-inline: .65rem; } }
+  @media (max-width: 1200px) {
+    .desktop-nav a { padding: 0 .5rem; font-size: .875rem; }
+    .desktop-nav a[aria-current="page"]::after { left: .5rem; right: .5rem; }
+  }
+  @media (max-width: 1260px) {
+    :global(html:not([lang="en"])) .site-header-inner { grid-template-columns: 1fr auto; }
+    :global(html:not([lang="en"])) :is(.desktop-nav, .header-cta) { display: none; }
+    :global(html:not([lang="en"])) .mobile-menu { display: block; }
+  }
+  @media (max-width: 1080px) {
+    .site-header-inner { grid-template-columns: 1fr auto; }
     .desktop-nav, .header-cta { display: none; }
-    .mobile-menu { display: block; }
+    .mobile-menu { display: block; margin-left: .35rem; }
   }
 </style>

@@ -1,16 +1,34 @@
 ---
+import Icon from "./Icon.astro";
 import { getReleases } from "../lib/releases";
+interface Props { variant?: "cards" | "rows" }
+const { variant = "cards" } = Astro.props;
 const releases = await getReleases();
+const summary = (product: string) => product === "Core"
+  ? "Engine packages, native runtime, server SDK, and self-hosted backend."
+  : "Ready-to-run Agent builds for Windows, macOS, and Linux.";
 ---
 
-<div class="release-grid">
-  {releases.map((release) => (
-    <article class="release-card">
-      <div><span class="signal-dot"></span>{release.product === "Core" ? "Authoritative foundation" : "Optional user-mode companion"}</div>
-      <h3>Certael {release.product}</h3>
-      <p class="release-tag">{release.tag}</p>
-      <p>{release.product === "Core" ? "Engine packages, native runtime, server SDK, and self-hosted backend." : "Ready-to-run Agent builds for Windows, macOS, and Linux."}</p>
-      <a class="button secondary" href={release.url}>View release <span aria-hidden="true">↗</span></a>
-    </article>
-  ))}
-</div>
+{variant === "rows" ? (
+  <div class="release-list">
+    {releases.map((release) => (
+      <article class="release-row">
+        <h3>Certael {release.product}</h3>
+        <p class="release-tag">{release.tag}</p>
+        <p>{summary(release.product)}</p>
+        <a class="button secondary" href={release.url}>View release<Icon name="ArrowUpRight" size={15} /></a>
+      </article>
+    ))}
+  </div>
+) : (
+  <div class="release-grid">
+    {releases.map((release) => (
+      <article class="release-card">
+        <h3>Certael {release.product}</h3>
+        <p class="release-tag">{release.tag}</p>
+        <p>{summary(release.product)}</p>
+        <a class="button secondary" href={release.url}>View release<Icon name="ArrowUpRight" size={15} /></a>
+      </article>
+    ))}
+  </div>
+)}

@@ -4,9 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# A newer push to the same pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -22,6 +29,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      - name: Report build size
+        run: |
+          {
+            echo "### Build size"
+            echo
+            echo "| File | Bytes |"
+            echo "| --- | ---: |"
+            find dist -type f \( -name '*.js' -o -name '*.css' \) -printf '%s %p\n' | sort -rn | head -15 \
+              | awk '{ printf "| `%s` | %s |\n", $2, $1 }'
+            echo
+            echo "Total: $(du -sb dist | cut -f1) bytes in $(find dist -type f | wc -l) files."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   browser:
     runs-on: ubuntu-24.04
@@ -35,8 +54,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Keep the browser report when a test fails
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
 
   dependency-audit:
     runs-on: ubuntu-24.04
@@ -51,3 +85,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --audit-level=high
+
+  # One stable check for branch protection.
+  ci:
+    if: always()
+    needs: [verify, browser, dependency-audit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [[ "$result" != success && "$result" != skipped ]]; then
+              echo "::error::A required job ended with: $result"
+              exit 1
+            fi
+          done

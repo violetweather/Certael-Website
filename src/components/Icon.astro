@@ -1,0 +1,29 @@
+---
+/**
+ * Phosphor icons rendered to static SVG at build time (no client JavaScript).
+ * One family, one weight (regular), sized in CSS pixels.
+ */
+import * as Phosphor from "@phosphor-icons/react/dist/ssr";
+
+type BaseName<T> = T extends `${infer N}Icon` ? N : never;
+/** Icon names without the "Icon" suffix, for example "ArrowRight". */
+export type IconName = BaseName<keyof typeof Phosphor>;
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+const { name, size = 16, class: className, label } = Astro.props;
+const Component = (Phosphor as Record<string, unknown>)[`${name}Icon`] as (props: Record<string, unknown>) => unknown;
+---
+
+<Component
+  size={size}
+  weight="regular"
+  className={className}
+  aria-hidden={label ? undefined : "true"}
+  aria-label={label}
+  role={label ? "img" : undefined}
+  focusable="false"
+/>

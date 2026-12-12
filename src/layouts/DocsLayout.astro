@@ -1,17 +1,23 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
+import CodeTabs from "../components/ui/CodeTabs.astro";
+import Icon, { type IconName } from "../components/Icon.astro";
 import { docCategories, docs, type DocPage } from "../data/docs";
 
 interface Props { doc: DocPage }
 const { doc } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
+const noteIcons: Record<"note" | "warning" | "boundary", IconName> = { note: "Info", warning: "Warning", boundary: "ShieldCheck" };
+const index = docs.findIndex((item) => item.slug === doc.slug);
+const previous = index > 0 ? docs[index - 1] : undefined;
+const next = index < docs.length - 1 ? docs[index + 1] : undefined;
 ---
 
-<BaseLayout title={`${doc.title} — Certael Docs`} description={doc.summary}>
+<BaseLayout title={`${doc.title} | Certael Docs`} description={doc.summary}>
   <div class="docs-frame shell">
     <details class="docs-mobile-index">
-      <summary>Browse documentation</summary>
+      <summary><Icon name="List" size={18} />Browse documentation</summary>
       <nav aria-label="Documentation navigation">
         <a class="docs-home-link" href={href("docs/")}>Documentation home</a>
         {docCategories.map((category) => (
@@ -26,7 +32,7 @@ const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
     </details>
 
     <aside class="docs-sidebar" aria-label="Documentation navigation">
-      <a class="docs-home-link" href={href("docs/")}>Documentation</a>
+      <a class="docs-home-link" href={href("docs/")}><Icon name="BookOpen" size={16} />Documentation</a>
       <nav>
         {docCategories.map((category) => (
           <section>
@@ -41,7 +47,7 @@ const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
 
     <article class="docs-article">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href={href("docs/")}>Docs</a><span aria-hidden="true">/</span><span>{doc.category}</span>
+        <a href={href("docs/")}>Docs</a><Icon name="CaretRight" size={12} /><span>{doc.category}</span>
       </nav>
       <header class="docs-article-header">
         <p class="doc-category">{doc.category}</p>
@@ -55,14 +61,12 @@ const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
           {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
           {section.bullets && <ul>{section.bullets.map((bullet) => <li>{bullet}</li>)}</ul>}
           {section.code?.map((sample) => (
-            <figure class="code-sample">
-              <figcaption><span>{sample.label}</span><span>{sample.language}</span></figcaption>
-              <pre tabindex="0"><code>{sample.value}</code></pre>
-            </figure>
+            <CodeTabs label={sample.label} tabs={[{ label: sample.label, code: sample.value, language: sample.language }]} />
           ))}
           {section.note && (
             <aside class={`doc-note ${section.note.kind}`} aria-label={`${section.note.title}: ${section.note.body}`}>
-              <strong>{section.note.title}</strong><p>{section.note.body}</p>
+              <Icon name={noteIcons[section.note.kind]} size={18} class="note-icon" />
+              <div><strong>{section.note.title}</strong><p>{section.note.body}</p></div>
             </aside>
           )}
         </section>
@@ -70,7 +74,13 @@ const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
 
       <footer class="docs-source">
         <p>This guide is maintained with the release. The linked repository document remains the normative source when protocol language differs.</p>
-        {doc.source && <a href={doc.source}>Inspect the source document <span aria-hidden="true">↗</span></a>}
+        {doc.source && <a class="text-link" href={doc.source}>Inspect the source document<Icon name="ArrowUpRight" size={14} /></a>}
+        {(previous || next) && (
+          <nav class="docs-pager" aria-label="Previous and next guides">
+            {previous ? <a href={href(`docs/${previous.slug}/`)} class="prev"><span><Icon name="ArrowLeft" size={14} />Previous</span><strong>{previous.title}</strong></a> : <span />}
+            {next && <a href={href(`docs/${next.slug}/`)} class="next"><span>Next<Icon name="ArrowRight" size={14} /></span><strong>{next.title}</strong></a>}
+          </nav>
+        )}
       </footer>
     </article>
 
@@ -80,3 +90,70 @@ const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
     </aside>
   </div>
 </BaseLayout>
+
+<style>
+  .docs-frame { display: grid; grid-template-columns: 13.5rem minmax(0, 46rem) minmax(9rem, 1fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; padding-block: 3rem 5rem; }
+  .docs-mobile-index { display: none; }
+  .docs-mobile-index summary { min-height: 44px; display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem; border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 600; list-style: none; }
+  .docs-mobile-index summary::-webkit-details-marker { display: none; }
+  .docs-mobile-index summary::after { content: "+"; margin-left: auto; color: var(--accent); font: 600 1.25rem/1 var(--font-mono); }
+  .docs-mobile-index[open] summary::after { content: "-"; }
+  .docs-mobile-index nav { margin-top: .6rem; padding: .25rem 1rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); columns: 2; column-gap: 1.5rem; }
+  .docs-mobile-index nav section { break-inside: avoid; margin-top: 1rem; }
+  .docs-mobile-index nav h2, .docs-sidebar nav h2, .docs-toc h2 { margin: 0 0 .4rem; color: var(--ink); font: 600 .8125rem/1.3 var(--font-sans); letter-spacing: 0; }
+  .docs-mobile-index nav a:not(.docs-home-link) { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-size: .875rem; text-decoration: none; }
+  .docs-mobile-index nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+  .docs-sidebar { position: sticky; top: calc(var(--header-h) + 1.5rem); max-height: calc(100vh - var(--header-h) - 3rem); overflow-y: auto; padding-right: .5rem; scrollbar-width: thin; }
+  .docs-home-link { display: flex; align-items: center; gap: .5rem; min-height: 44px; padding-block: .6rem; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none; }
+  .docs-sidebar nav section { margin-top: 1.4rem; }
+  .docs-sidebar nav a { position: relative; display: flex; align-items: center; min-height: 44px; padding: .25rem 0 .25rem .85rem; border-left: 1px solid var(--line); color: var(--ink-3); font-size: .875rem; line-height: 1.35; text-decoration: none; transition: color .2s var(--ease-out), border-color .2s var(--ease-out); }
+  .docs-sidebar nav a:hover { color: var(--ink); border-left-color: var(--ink-3); }
+  .docs-sidebar nav a[aria-current="page"] { color: var(--accent); background: var(--accent-wash); border-radius: 0 var(--radius-control) var(--radius-control) 0; font-weight: 600; border-left: 2px solid var(--accent); padding-left: calc(.85rem - 1px); }
+  .docs-article { min-width: 0; }
+  .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 2rem; color: var(--ink-3); font-size: .875rem; }
+  .breadcrumbs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--accent); text-underline-offset: 3px; }
+  .docs-article-header { margin-bottom: 3.5rem; padding-bottom: 2.25rem; border-bottom: 1px solid var(--line); }
+  .doc-category { margin: 0 0 .75rem; color: var(--ink-2); font-weight: 500; font-size: .875rem; }
+  .docs-article-header h1 { margin-bottom: 1.1rem; font-size: clamp(2.3rem, 4.4vw, 3.6rem); overflow-wrap: anywhere; }
+  .docs-article-header > p:last-child { max-width: 60ch; margin: 0; color: var(--ink-2); font-size: 1.12rem; }
+  .doc-section { margin-bottom: 3.5rem; scroll-margin-top: calc(var(--header-h) + 1.5rem); }
+  .doc-section h2 { margin-bottom: 1rem; font-size: clamp(1.5rem, 2.6vw, 1.95rem); }
+  .doc-section p, .doc-section li { max-width: 72ch; color: var(--ink-2); }
+  .doc-section a { color: var(--accent); text-underline-offset: 3px; }
+  .doc-section li { margin-bottom: .5rem; padding-left: .25rem; }
+  .doc-section ul { padding-left: 1.2rem; }
+  .doc-note { display: flex; gap: .85rem; margin-top: 1.5rem; padding: 1rem 1.15rem; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); }
+  .doc-note :global(.note-icon) { flex: none; margin-top: .15rem; color: var(--ink-3); }
+  .doc-note.warning { border-color: color-mix(in oklch, var(--warn) 55%, var(--line)); }
+  .doc-note.warning :global(.note-icon) { color: var(--warn); }
+  .doc-note.boundary { border-color: var(--accent-line); background: var(--accent-wash); }
+  .doc-note.boundary :global(.note-icon) { color: var(--accent); }
+  .doc-note strong { display: block; margin-bottom: .25rem; color: var(--ink); }
+  .doc-note p { margin: 0; }
+  .docs-source { margin-top: 4.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .docs-source > p { max-width: 66ch; margin: 0 0 .25rem; color: var(--ink-3); font-size: .875rem; }
+  .docs-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+  .docs-pager a { display: grid; gap: .3rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); text-decoration: none; transition: border-color .2s var(--ease-out); }
+  .docs-pager a:hover { border-color: var(--accent-line); }
+  .docs-pager a span { display: inline-flex; align-items: center; gap: .35rem; color: var(--ink-3); font-size: .8125rem; }
+  .docs-pager a strong { color: var(--ink); font-weight: 600; }
+  .docs-pager .next { grid-column: 2; text-align: right; }
+  .docs-pager .next span { justify-content: flex-end; }
+  .docs-toc { position: sticky; top: calc(var(--header-h) + 1.5rem); padding-left: 1.25rem; border-left: 1px solid var(--line); }
+  .docs-toc a { display: flex; align-items: center; min-height: 44px; padding: .35rem 0; color: var(--ink-3); font-size: .8125rem; line-height: 1.4; text-decoration: none; }
+  .docs-toc a:hover { color: var(--ink); }
+  @media (max-width: 1180px) {
+    .docs-frame { grid-template-columns: 13rem minmax(0, 1fr); }
+    .docs-toc { display: none; }
+  }
+  @media (max-width: 980px) {
+    .docs-frame { grid-template-columns: minmax(0, 1fr); padding-top: 1.5rem; }
+    .docs-mobile-index { display: block; }
+    .docs-sidebar { display: none; }
+  }
+  @media (max-width: 560px) {
+    .docs-mobile-index nav { columns: 1; }
+    .docs-pager { grid-template-columns: 1fr; }
+    .docs-pager .next { grid-column: 1; }
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+import Godot from "../assets/engines/godotengine.svg";
+import Unity from "../assets/engines/unity.svg";
+import Unreal from "../assets/engines/unrealengine.svg";
+import type { EngineGuide } from "../data/site";
+interface Props { engine: EngineGuide["slug"]; size?: number }
+const { engine, size = 32 } = Astro.props;
+const Mark = { godot: Godot, unity: Unity, unreal: Unreal }[engine];
+---
+
+<Mark width={size} height={size} fill="currentColor" aria-hidden="true" focusable="false" role="presentation" />

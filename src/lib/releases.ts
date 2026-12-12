@@ -1,3 +1,5 @@
+import { currentReleasePair, engines } from "../data/site";
+
 export interface ReleaseInfo {
   product: "Core" | "Agent";
   tag: string;
@@ -19,7 +21,7 @@ interface GitHubRelease {
 
 const requiredAssetPatterns: Record<"Core" | "Agent", RegExp[]> = {
   Core: [
-    /^certael-godot-4\.7-.*\.zip$/,
+    /^certael-godot-4\.8-.*\.zip$/,
     /^certael-unity-6000\.3-.*\.tgz$/,
     /^certael-unreal-5\.8-.*\.zip$/,
     /^certael-setup-win-x64-.*\.zip$/,
@@ -46,17 +48,15 @@ export function missingReleaseAssets(product: "Core" | "Agent", assetNames: stri
 export const fallbackReleases: ReleaseInfo[] = [
   {
     product: "Core",
-    tag: "v0.4.0-alpha.2",
-    url: "https://github.com/violetweather/Certael/releases/tag/v0.4.0-alpha.2",
-    publishedAt: "2026-07-18",
+    ...currentReleasePair.core,
+    publishedAt: "2026-12-12",
     prerelease: true,
     assets: [],
     live: false,
   },
   {
     product: "Agent",
-    tag: "v0.4.0-alpha.1",
-    url: "https://github.com/violetweather/Certael-Agent/releases/tag/v0.4.0-alpha.1",
+    ...currentReleasePair.agent,
     publishedAt: "2026-07-18",
     prerelease: true,
     assets: [],
@@ -84,6 +84,11 @@ async function fetchRelease(product: "Core" | "Agent", repository: string): Prom
   const release = selectRelease((await response.json()) as GitHubRelease[]);
   if (!release) throw new Error(`No published release found for ${repository}`);
   const missing = missingReleaseAssets(product, release.assets.map((asset) => asset.name));
+  if (product === "Core") {
+    for (const { artifact } of engines) {
+      if (!release.assets.some(asset => asset.name === artifact)) missing.push(artifact);
+    }
+  }
   if (missing.length > 0) throw new Error(`${repository} ${release.tag_name} is missing expected release assets: ${missing.join(", ")}`);
   return {
     product,

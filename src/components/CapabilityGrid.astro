@@ -1,20 +1,79 @@
 ---
-import { capabilities } from "../data/site";
-const { limit } = Astro.props;
-const shown = typeof limit === "number" ? capabilities.slice(0, limit) : capabilities;
+import { Image } from "astro:assets";
+import BentoGrid from "./ui/BentoGrid.astro";
+import BentoCard from "./ui/BentoCard.astro";
+import { capabilities, engines } from "../data/site";
+import { capabilityIcons } from "../data/icons";
+import type { Locale } from "../i18n/locales";
+import { messages } from "../i18n/messages";
+import consoleEconomy from "../assets/screens/console-economy.png";
+import consoleChain from "../assets/screens/console-evidence-chain.png";
+
+// Homepage capability bento: six items, six cells, on a four-column grid.
+//   [ rules (2x2, economy screenshot) ][ actions (2x1, evidence chain crop) ]
+//   [               "                ][ replay (1x1) ][ runtime (1x1, engine versions) ]
+//   [ user-mode integrity (2x1, accent) ][ private local channel (2x1) ]
+// The full grouped list for inner pages is CapabilityList.astro.
+interface Props { limit?: number; lang?: Locale }
+const { limit = 6, lang = "en" } = Astro.props;
+const text = messages[lang].capability;
+const home = messages[lang].home;
+const localized = capabilities.slice(0, limit).map((capability) => ({
+  ...capability,
+  key: capability.title,
+  ...(text.items[capability.title] ?? {}),
+}));
+const order = ["Custom game rules", "Authoritative actions", "Replay-resistant sessions", "Cross-engine runtime", "User-mode integrity", "Private local channel"];
+const shown = [...localized].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+const sizeOf = (key: string) => key === "Custom game rules" ? "feature" : ["Authoritative actions", "User-mode integrity", "Private local channel"].includes(key) ? "wide" : "default";
 ---
 
-<div class="capability-grid">
-  {shown.map((capability, index) => (
-    <article class="capability-card">
-      <div class="card-top">
-        <span class="index">{String(index + 1).padStart(2, "0")}</span>
-        <span class={`status ${capability.status}`}>{capability.status}</span>
-      </div>
-      <p class="eyebrow">{capability.product}</p>
-      <h3>{capability.title}</h3>
-      <p>{capability.description}</p>
-      <a href={capability.sourceUrl}>Verify claim <span aria-hidden="true">↗</span></a>
-    </article>
+<BentoGrid label={home.capabilitiesTitle}>
+  {shown.map((capability) => (
+    <BentoCard
+      name={capability.title}
+      description={capability.description}
+      href={capability.sourceUrl}
+      cta={text.verify}
+      icon={capabilityIcons[capability.key] ?? "CheckCircle"}
+      size={sizeOf(capability.key)}
+      tone={capability.key === "User-mode integrity" ? "accent" : "plain"}
+      shot={capability.key === "Custom game rules" || capability.key === "Authoritative actions"}
+    >
+      <Fragment slot="meta">
+        <span>{capability.product}</span>
+        <span class={`status ${capability.status}`}>{text.status[capability.status]}</span>
+      </Fragment>
+      {capability.key === "Custom game rules" && (
+        <Fragment slot="visual">
+          <Image src={consoleEconomy} alt={home.rulesImageAlt} widths={[480, 800, 1200]} width={1280} height={800}
+            sizes="(max-width: 980px) 100vw, 640px" class="bento-shot" />
+        </Fragment>
+      )}
+      {capability.key === "Authoritative actions" && (
+        <Fragment slot="visual">
+          {/* Decorative: a crop of the case screenshot that the hero shows and describes in full. */}
+          <Image src={consoleChain} alt="" width={704} height={230}
+            sizes="(max-width: 980px) 100vw, 360px" class="bento-shot crop-chain" />
+        </Fragment>
+      )}
+      {capability.key === "Cross-engine runtime" && (
+        <Fragment slot="visual">
+          <ul class="engine-ledger">
+            {engines.map((engine) => <li><span>{engine.name}</span><span class="mono">{engine.version}</span></li>)}
+          </ul>
+        </Fragment>
+      )}
+    </BentoCard>
   ))}
-</div>
+</BentoGrid>
+
+<style>
+  .bento-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; transform-origin: left top; }
+  /* The evidence table from the case screenshot. A narrow tile keeps the rule and "Authoritative" columns. */
+  .crop-chain { object-position: right center; transform-origin: right center; }
+  .engine-ledger { margin: 0 1.4rem 1.2rem; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .engine-ledger li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px dashed var(--line); color: var(--ink-2); font-size: .85rem; }
+  .engine-ledger li:last-child { border-bottom: 0; }
+  .engine-ledger .mono { color: var(--accent); }
+</style>

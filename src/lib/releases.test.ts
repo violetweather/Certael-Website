@@ -15,6 +15,13 @@ describe("release selection", () => {
     expect(selectRelease([{ tag_name: "draft", html_url: "", published_at: "", draft: true, prerelease: true, assets: [] }])).toBeUndefined();
   });
 
+  it("requires the Godot 4.8 archive linked from the installation guide", () => {
+    for (const minor of ["4.7", "4.8", "4.6"]) {
+      const missing = missingReleaseAssets("Core", [`certael-godot-${minor}-v1.zip`]);
+      expect(missing.some(pattern => pattern.includes("godot"))).toBe(minor !== "4.8");
+    }
+  });
+
   it("detects an incomplete Agent release", () => {
     const missing = missingReleaseAssets("Agent", ["certael-agent-windows-x86_64.zip", "checksums-sha256.txt"]);
     expect(missing).toHaveLength(3);

@@ -28,7 +28,7 @@ export const docs: DocPage[] = [
     slug: "overview",
     category: "Start",
     title: "How Certael fits together",
-    summary: "Core, Agent, workers, console, and storage—plus the boundary each component is responsible for.",
+    summary: "Core, Agent, workers, console, and storage, plus the boundary each component is responsible for.",
     keywords: ["architecture", "core", "agent", "console", "workers"],
     source: "https://github.com/violetweather/Certael/blob/main/docs/getting-started.md",
     sections: [
@@ -60,7 +60,7 @@ export const docs: DocPage[] = [
         bullets: [
           "PostgreSQL is authoritative and enforces tenant isolation with row-level security.",
           "Redis handles admission, replay, and bounded real-time windows.",
-          "JetStream is durable, replayable transport—not the source of truth.",
+          "JetStream is durable, replayable transport. It is not the source of truth.",
           "ClickHouse is a rebuildable analytical projection with deterministic event identifiers.",
         ],
       },
@@ -284,13 +284,13 @@ export const docs: DocPage[] = [
     category: "Integrate",
     title: "Godot, Unity, and Unreal",
     summary: "Choose the engine adapter while preserving dedicated-server authority and the action protocol v1 lifecycle.",
-    keywords: ["godot", "unity", "unreal", "engine", "sdk"],
+    keywords: ["godot", "4.8", "4.7", "unity", "unreal", "engine", "sdk"],
     source: "https://github.com/violetweather/Certael/blob/main/docs/engine-support.md",
     sections: [
       {
         id: "choose",
         title: "Use a prebuilt engine package",
-        bullets: ["Godot 4.7 GDExtension package with the Certael autoload.", "Unity package with .NET Standard-compatible runtime APIs.", "Unreal plugin with C++ subsystem and Blueprint-safe typed nodes."],
+        bullets: ["The Godot 4.8 desktop package includes the Certael autoload and also works with Godot 4.7.", "Unity package with .NET Standard-compatible runtime APIs.", "Unreal plugin with C++ subsystem and Blueprint-safe typed nodes."],
       },
       {
         id: "lifecycle",
@@ -341,8 +341,8 @@ export const docs: DocPage[] = [
       {
         id: "install",
         title: "Install the matching package set",
-        code: [{ label: "Node 22+ ESM", language: "bash", value: "npm install @certael/server@0.4.0-alpha.2" }],
-        paragraphs: ["The platform package loads the matching Rust Node-API binary. Package versions participate in Core's compatibility manifest."],
+        code: [{ label: "Node 22+ ESM", language: "bash", value: "pnpm add ./vendor/certael-server-0.4.0-alpha.4.tgz ./vendor/certael-server-linux-x64-0.4.0-alpha.4.tgz" }],
+        paragraphs: ["Extract the Core TypeScript and native packages into vendor. This example uses Linux x64. Choose the matching native package for your server. Package versions participate in Core's compatibility manifest."],
       },
       {
         id: "handle-action",
@@ -451,7 +451,7 @@ export const docs: DocPage[] = [
     slug: "multi-region",
     category: "Extend",
     title: "Multi-region continuity",
-    summary: "Transfer exclusive match ownership with leases, fencing epochs, and signed single-use grants—without active-active writers.",
+    summary: "Transfer exclusive match ownership with leases, fencing epochs, and signed single-use grants, without active-active writers.",
     keywords: ["multi-region", "coordinator", "lease", "fencing", "failover"],
     source: "https://github.com/violetweather/Certael/blob/main/docs/multi-region-continuity.md",
     sections: [

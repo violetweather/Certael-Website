@@ -1,40 +1,54 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon, { type IconName } from "../../components/Icon.astro";
 import { docCategories, docs } from "../../data/docs";
 const base = import.meta.env.BASE_URL;
 const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
+const categoryIcons: Record<(typeof docCategories)[number], IconName> = {
+  Start: "Flag", Operate: "Gauge", Integrate: "Plugs", Extend: "PuzzlePiece",
+};
 ---
 
 <BaseLayout title="Certael Documentation" description="Install, integrate, operate, and extend the complete Certael security platform.">
   <section class="docs-landing shell">
-    <header class="docs-landing-header">
-      <p class="section-label">Documentation</p>
-      <h1>From first install to bounded enforcement.</h1>
-      <p>Complete guides for Core, Agent, the operator console, engine adapters, TypeScript, WASM, economy analysis, and regional continuity.</p>
-      <label class="docs-search">
-        <span>Search documentation</span>
-        <input id="docs-search" type="search" placeholder="Try “Auth0”, “Steam”, or “Blueprints”" autocomplete="off" aria-describedby="docs-search-status" />
-      </label>
-      <p id="docs-search-status" class="search-status" aria-live="polite">{docs.length} guides shown</p>
+    <header class="docs-landing-header hero-enter">
+      <p class="eyebrow"><Icon name="BookOpen" size={16} />Documentation</p>
+      <h1>Certael <span class="accent-text">guides</span></h1>
+      <p class="lede">Find your engine, connect a server, or learn how to review a case.</p>
+      <div class="search-tools">
+        <label class="docs-search">
+          <span class="sr-only">Search documentation</span>
+          <span class="search-field">
+            <Icon name="MagnifyingGlass" size={18} class="search-icon" />
+            <input id="docs-search" type="search" placeholder='Search guides or topics' autocomplete="off" aria-describedby="docs-search-status" />
+          </span>
+        </label>
+        <p id="docs-search-status" class="search-status" aria-live="polite">{docs.length} guides shown</p>
+      </div>
     </header>
 
     <div id="docs-directory" class="docs-directory">
       {docCategories.map((category) => (
         <section class="docs-category" data-category={category}>
-          <header><h2>{category}</h2><span>{docs.filter((doc) => doc.category === category).length} guides</span></header>
+          <header>
+            <span class="category-icon"><Icon name={categoryIcons[category]} size={18} /></span>
+            <h2>{category}</h2>
+            <span class="mono">{docs.filter((doc) => doc.category === category).length} guides</span>
+          </header>
           <div class="docs-links">
             {docs.filter((doc) => doc.category === category).map((doc) => (
               <a href={href(`docs/${doc.slug}/`)} data-search={`${doc.title} ${doc.summary} ${doc.keywords.join(" ")}`.toLowerCase()}>
-                <strong>{doc.title}</strong><span>{doc.summary}</span><span class="read-guide">Read guide <span aria-hidden="true">→</span></span>
+                <strong>{doc.title}</strong><span>{doc.summary}</span><span class="read-guide"><Icon name="ArrowRight" size={18} /></span>
               </a>
             ))}
           </div>
         </section>
       ))}
       <div id="docs-empty" class="docs-empty" hidden>
+        <Icon name="MagnifyingGlass" size={28} class="empty-icon" />
         <h2>No matching guides</h2>
         <p>Try a component, provider, engine, or workflow name.</p>
-        <button type="button" id="clear-docs-search">Clear search</button>
+        <button type="button" id="clear-docs-search" class="button secondary">Clear search</button>
       </div>
     </div>
   </section>
@@ -64,3 +78,50 @@ const href = (path: string) => `${base}${path}`.replace(/\/+/g, "/");
     clear?.addEventListener("click", () => { if (input) { input.value = ""; input.focus(); update(); } });
   </script>
 </BaseLayout>
+
+<style>
+  .docs-landing { padding-block: clamp(3.5rem, 7vw, 6rem) 2rem; }
+  .docs-landing-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); column-gap: 4rem; margin-bottom: clamp(3rem, 6vw, 4.5rem); }
+  .docs-landing-header h1 { margin-bottom: .9rem; }
+  .docs-landing-header > :not(.search-tools) { grid-column: 1; }
+  .search-tools { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+  .docs-search { display: block; }
+  .search-field { position: relative; display: block; max-width: 42rem; }
+  .search-field :global(.search-icon) { position: absolute; top: 50%; left: 1rem; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+  .docs-search input { width: 100%; min-height: 54px; padding: .8rem 1rem .8rem 2.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-soft); transition: border-color .2s var(--ease-out); }
+  .docs-search input:hover { border-color: var(--ink-3); }
+  .docs-search input:focus-visible { outline-offset: 2px; border-color: var(--accent); }
+  .docs-search input::placeholder { color: var(--ink-3); opacity: 1; }
+  .search-status { min-height: 1.5rem; margin: .7rem 0 0; color: var(--ink-3); font-size: .875rem; }
+  .docs-directory { display: grid; gap: 1rem; }
+  .docs-category { display: grid; grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr); gap: 1rem 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line-strong); }
+  .docs-category + .docs-category { margin-top: 2rem; }
+  .docs-category > header { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: .2rem .75rem; }
+  .category-icon { grid-row: span 2; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); color: var(--accent); }
+  .docs-category > header h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.015em; }
+  .docs-category > header .mono { color: var(--ink-3); }
+  .docs-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .docs-links > a { position: relative; display: flex; flex-direction: column; gap: .45rem; padding: 1.3rem; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); text-decoration: none; transition: border-color .2s var(--ease-out), transform .3s var(--ease-out); }
+  .docs-links > a:hover { border-color: var(--accent-line); background: var(--accent-wash); }
+  @media (hover: hover) and (pointer: fine) { .docs-links > a:hover { transform: translateY(-1px); } }
+  .docs-links > a strong { padding-right: 1.5rem; color: var(--ink); font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
+  .docs-links > a > span:not(.read-guide) { color: var(--ink-2); font-size: .9rem; }
+  .read-guide { position: absolute; top: 1.55rem; right: 1.2rem; color: var(--accent); }
+  .docs-links > a[hidden] { display: none; }
+  .docs-empty { display: grid; justify-items: center; padding: 4rem 1rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-panel); text-align: center; }
+  .docs-empty :global(.empty-icon) { margin-bottom: 1rem; color: var(--ink-3); }
+  .docs-empty h2 { margin-bottom: .5rem; font-size: 1.6rem; }
+  .docs-empty p { margin: 0 0 1.5rem; color: var(--ink-2); }
+  @media (max-width: 860px) {
+    .docs-category { grid-template-columns: 1fr; }
+    .docs-landing-header { display: block; }
+    .search-tools { margin-top: 1.5rem; }
+  }
+  @media (max-width: 620px) {
+    .docs-links { grid-template-columns: 1fr; }
+    .docs-links > a { min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .docs-links > a:hover { transform: none; }
+  }
+</style>

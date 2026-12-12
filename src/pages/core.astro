@@ -1,39 +1,56 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import CapabilityGrid from "../components/CapabilityGrid.astro";
+import PageHero from "../components/PageHero.astro";
+import CapabilityList from "../components/CapabilityList.astro";
+import Icon from "../components/Icon.astro";
+import ScreenBand from "../components/ScreenBand.astro";
+import consoleConfigurations from "../assets/screens/console-configurations.png";
+import { currentReleasePair, engines } from "../data/site";
 const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="Certael Core — Authoritative anti-cheat foundation" description="Protect authoritative game actions with bound sessions, replay resistance, custom rules, atomic commits, and explainable evidence.">
-  <section class="page-hero shell">
-    <p class="eyebrow">Certael Core</p>
-    <h1>The client requests.<br /><span class="gradient-text">Your server decides.</span></h1>
-    <p class="lede">Core wraps an authoritative simulation with secure action admission, game-specific validation, atomic results, and evidence. It does not replace your game server.</p>
-    <div class="button-row"><a class="button primary" href={`${base}get-started/`}>Install Core</a><a class="button secondary" href="https://github.com/violetweather/Certael">View source ↗</a></div>
-  </section>
+<BaseLayout title="Certael Core | Authoritative anti-cheat foundation" description="Protect authoritative game actions with bound sessions, replay resistance, custom rules, atomic commits, and explainable evidence.">
+  <PageHero eyebrow="Certael Core" icon="ShieldCheck" lead="Check actions" accent="on your server."
+    lede="Core checks each player request against your rules and records the outcome. Your game server owns the match state.">
+    <div class="button-row">
+      <a class="button primary" href={`${base}get-started/`}>Install Core<Icon name="ArrowRight" size={16} /></a>
+      <a class="button secondary" href="https://github.com/violetweather/Certael">View source<Icon name="ArrowUpRight" size={15} /></a>
+    </div>
+    <ul class="hero-facts" slot="aside">
+      <li><span>Supported release</span><a class="mono" href={currentReleasePair.core.url}>{currentReleasePair.core.tag}</a></li>
+      {engines.map((engine) => <li><span>{engine.name}</span><a class="mono" href={`${base}engines/${engine.slug}/`}>{engine.version}</a></li>)}
+    </ul>
+  </PageHero>
+
   <section class="section shell">
-    <div class="flow">
-      <article><h3>Bind</h3><p>Issue a short-lived ticket for one player, match, server, build, environment, and ephemeral key.</p></article>
-      <article><h3>Admit</h3><p>Verify canonical bytes, possession proof, sequence, digest chain, rate policy, and request schema.</p></article>
-      <article><h3>Decide</h3><p>Evaluate declarative rules and bounded game callbacks against server-owned state.</p></article>
-      <article><h3>Commit</h3><p>Atomically persist the mutation, idempotent response, event, and minimized evidence.</p></article>
+    <ol class="flow" aria-label="Protected action path">
+      <li><h3>Bind<Icon name="ArrowRight" size={16} /></h3><p>Issue a short-lived ticket for one player, match, server, build, environment, and ephemeral key.</p></li>
+      <li><h3>Admit<Icon name="ArrowRight" size={16} /></h3><p>Verify canonical bytes, possession proof, sequence, digest chain, rate policy, and request schema.</p></li>
+      <li><h3>Decide<Icon name="ArrowRight" size={16} /></h3><p>Evaluate declarative rules and bounded game callbacks against server-owned state.</p></li>
+      <li><h3>Commit<Icon name="CheckCircle" size={16} /></h3><p>Atomically persist the mutation, idempotent response, event, and minimized evidence.</p></li>
+    </ol>
+  </section>
+
+  <ScreenBand image={consoleConfigurations} alt="The Certael operator console listing signed rule packs and protection profiles with their stage, approvals, and digests."
+    caption="Signed rule packs and profiles in the operator console, shown with sample data." />
+
+  <section class="section shell">
+    <div class="split-heading reveal"><h2>Admission is not authorization.</h2><p>A valid signature proves possession of a key. Only server-owned game logic may approve a valuable action.</p></div>
+    <CapabilityList />
+  </section>
+
+  <section class="section shell ruled">
+    <div class="prose-grid">
+      <article class="prose-card reveal"><p class="card-label">Use Core for</p><h3>Authoritative online modes</h3><ul class="check-list"><li>Movement input and abilities</li><li>Inventory, crafting, trades, and rewards</li><li>Progression and protected economies</li><li>Racing submissions and competitive actions</li></ul></article>
+      <article class="prose-card reveal"><p class="card-label">Do not claim</p><h3>Trust in the client machine</h3><ul class="cross-list"><li>Signatures do not prove honest input</li><li>Core does not scan client memory</li><li>Peer hosts have reduced assurance</li><li>Hidden data must not be sent to clients</li></ul></article>
     </div>
   </section>
-  <section class="section shell">
-    <div class="split-heading"><div><p class="eyebrow">Core capabilities</p><h2>Admission is not authorization.</h2></div><p>A valid signature proves possession of a key. Only server-owned game logic may approve a valuable action.</p></div>
-    <CapabilityGrid />
-  </section>
-  <section class="section shell">
+
+  <section class="section shell ruled">
+    <div class="split-heading reveal"><h2>Approve the whole build.</h2><p>Core stores and signs bounded build manifests, then binds the exact signed manifest digest into each short-lived Agent launch grant.</p></div>
     <div class="prose-grid">
-      <article class="prose-card"><p class="eyebrow">Use Core for</p><h3>Authoritative online modes</h3><ul><li>Movement input and abilities</li><li>Inventory, crafting, trades, and rewards</li><li>Progression and protected economies</li><li>Racing submissions and competitive actions</li></ul></article>
-      <article class="prose-card"><p class="eyebrow">Do not claim</p><h3>Trust in the client machine</h3><ul><li>Signatures do not prove honest input</li><li>Core does not scan client memory</li><li>Peer hosts have reduced assurance</li><li>Hidden data must not be sent to clients</li></ul></article>
-    </div>
-  </section>
-  <section class="section shell">
-    <div class="split-heading"><div><p class="eyebrow">Core + Agent 0.2</p><h2>Approve the whole build.</h2></div><p>Core stores and signs bounded build manifests, then binds the exact signed manifest digest into each short-lived Agent launch grant.</p></div>
-    <div class="prose-grid">
-      <article class="prose-card"><h3>Build admission</h3><ul><li>Generate a bounded manifest request with <code>certaelctl agent-build request</code></li><li>Register it through the authenticated administrative API</li><li>Issue policy, launch grant, and manifest as one launch bundle</li><li>Reject changed, missing, extra, or out-of-root protected files</li></ul></article>
-      <article class="prose-card"><h3>Session control</h3><ul><li>Bind tenant, game, environment, player, match, server, build, and Agent key</li><li>Track heartbeat, report deadline, expiry, and disconnect grace</li><li>Relay signed revocation on lifecycle changes</li><li>Keep Agent-only evidence advisory for account punishment</li></ul></article>
+      <article class="prose-card reveal"><h3>Build admission</h3><ul><li>Generate a bounded manifest request with <code>certaelctl agent-build request</code></li><li>Register it through the authenticated administrative API</li><li>Issue policy, launch grant, and manifest as one launch bundle</li><li>Reject changed, missing, extra, or out-of-root protected files</li></ul></article>
+      <article class="prose-card reveal"><h3>Session control</h3><ul><li>Bind tenant, game, environment, player, match, server, build, and Agent key</li><li>Track heartbeat, report deadline, expiry, and disconnect grace</li><li>Relay signed revocation on lifecycle changes</li><li>Keep Agent-only evidence advisory for account punishment</li></ul></article>
     </div>
   </section>
 </BaseLayout>
