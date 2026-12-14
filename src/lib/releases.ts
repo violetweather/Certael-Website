@@ -49,7 +49,7 @@ export const fallbackReleases: ReleaseInfo[] = [
   {
     product: "Core",
     ...currentReleasePair.core,
-    publishedAt: "2026-12-12",
+    publishedAt: "2026-12-14",
     prerelease: true,
     assets: [],
     live: false,
@@ -57,15 +57,15 @@ export const fallbackReleases: ReleaseInfo[] = [
   {
     product: "Agent",
     ...currentReleasePair.agent,
-    publishedAt: "2026-07-18",
+    publishedAt: "2026-12-14",
     prerelease: true,
     assets: [],
     live: false,
   },
 ];
 
-export function selectRelease(releases: GitHubRelease[]): GitHubRelease | undefined {
-  return releases.find((release) => !release.draft);
+export function selectRelease(releases: GitHubRelease[], target?: string): GitHubRelease | undefined {
+  return releases.find((release) => !release.draft && (!target || release.tag_name === target));
 }
 
 async function fetchRelease(product: "Core" | "Agent", repository: string): Promise<ReleaseInfo> {
@@ -81,10 +81,14 @@ async function fetchRelease(product: "Core" | "Agent", repository: string): Prom
     signal: AbortSignal.timeout(8_000),
   });
   if (!response.ok) throw new Error(`GitHub release lookup failed for ${repository}: ${response.status}`);
-  const release = selectRelease((await response.json()) as GitHubRelease[]);
+  const target = product === "Core" ? currentReleasePair.core.tag : currentReleasePair.agent.tag;
+  const release = selectRelease((await response.json()) as GitHubRelease[], target);
   if (!release) throw new Error(`No published release found for ${repository}`);
   const missing = missingReleaseAssets(product, release.assets.map((asset) => asset.name));
   if (product === "Core") {
+    for (const file of [`certael-godot-4.7-${target}.zip`, `certael-suite-${target}.signed.json`, `certael-server-sdks-${target}.tar.gz`]) {
+      if (!release.assets.some(asset => asset.name === file)) missing.push(file);
+    }
     for (const { artifact } of engines) {
       if (!release.assets.some(asset => asset.name === artifact)) missing.push(artifact);
     }

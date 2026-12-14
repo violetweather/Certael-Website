@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import recovery from "../assets/screens/agent-recovery.png";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
 import CodeTabs from "../components/ui/CodeTabs.astro";
@@ -49,7 +51,7 @@ const protectedLaunch = [
   </section>
 
   <section class="section shell ruled" id="install">
-    <div class="split-heading reveal"><h2>One Agent per computer.</h2><p>Download the matching {currentReleasePair.agent.tag} archive. The game does not copy Agent into its directory. The installer places a stable launcher and a versioned binary in protected system locations.</p></div>
+    <div class="split-heading reveal"><h2>One Agent per computer.</h2><p>For a new installation, use the matching {currentReleasePair.agent.tag} archive. For an existing installation, follow the <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/docs/platform-upgrade/#agent`}>Agent 0.5.0-alpha.1 upgrade steps</a>. The game does not copy Agent into its directory. The installer places a stable launcher and a versioned binary in protected system locations.</p></div>
     <div class="prose-grid">
       <article class="prose-card reveal"><p class="card-label"><Icon name="WindowsLogo" size={15} />Windows 11 x64</p><h3>Elevated PowerShell</h3><ol><li>Extract <code>certael-agent-windows-x86_64.zip</code>.</li><li>Open PowerShell as Administrator in the extracted folder.</li><li>Run the included installer.</li></ol>
         <CodeTabs label="Windows Agent installation commands" tabs={[{ label: "PowerShell, as Administrator", code: windowsInstall, language: "powershell" }]} />
@@ -58,7 +60,19 @@ const protectedLaunch = [
         <CodeTabs label="Linux and macOS Agent installation commands" tabs={[{ label: "Terminal, as root", code: unixInstall, language: "sh" }]} />
         <p>Launcher: <code>/usr/local/bin/certael-agent</code></p></article>
     </div>
-    <div class="callout"><Icon name="Key" size={18} /><p>Installation does not require a global trust store. Each game is registered separately with publisher-signed public trust material. Never place a signing private key on a player computer or inside the game project.</p></div>
+    <div class="callout"><Icon name="Key" size={18} /><p>Registered updates require a trusted public update root for the shared Agent installation. Keep it separate from each game’s publisher registration. Preserve the existing root on upgrade. Never place a signing private key on a player computer or inside the game project.</p></div>
+  </section>
+
+  <section class="section shell ruled installed" id="verify">
+    <div>
+      <h2>Check the installed version.</h2>
+      <p>Open Certael Agent and select <strong>Recovery</strong>. After upgrading from 0.4.0-alpha.1, the active version should be 0.5.0-alpha.1 and the previous version should still be available.</p>
+      <p>If an update is pending, resolve it before running the installer again. Close your games before repair or rollback.</p>
+      <a class="text-link" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/docs/platform-upgrade/#agent`}>Verify the upgrade and review rollback steps<Icon name="ArrowRight" size={16} /></a>
+    </div>
+    <a href={recovery.src} aria-label="Open full-size Agent Recovery screenshot">
+      <Image src={recovery} alt="Agent Recovery showing version 0.5.0-alpha.1 active, 0.4.0-alpha.1 previous and no pending update" format="webp" quality={92} />
+    </a>
   </section>
 
   <section class="section shell ruled" id="register">
@@ -75,7 +89,9 @@ const protectedLaunch = [
     <CodeTabs label="Protected game launch command" tabs={[{ label: "Protected launch", code: protectedLaunch, language: "sh" }]} />
     <div class="prose-grid">
       <article class="prose-card reveal"><h3>Server prerequisites</h3><ul class="check-list"><li>Core {currentReleasePair.core.tag}</li><li>A registered signed whole-build manifest</li><li>A tenant-bound signed Agent policy</li><li>A fresh, short-lived launch grant</li><li>Heartbeat, report, and signed revocation handling</li></ul></article>
-      <article class="prose-card reveal"><h3>Upgrading from older Agent alphas</h3><ul><li>Stop the old Agent and game first.</li><li>Install the entire {currentReleasePair.agent.tag} archive. Do not overwrite only the executable.</li><li>Create and install a signed per-game registration. The old global trust-store layout is retired.</li><li>Deploy Core {currentReleasePair.core.tag} and register a signed whole-build manifest.</li><li>Start a new session. Do not reuse an old policy, grant, registration, or Agent session.</li></ul></article>
+      <article class="prose-card reveal"><h3>From Agent 0.4.0-alpha.1 to 0.5.0-alpha.1</h3><ol><li>Close the game and Agent. Record the current active slot.</li><li>Verify the target tag and archive. The filename stays the same.</li><li>Install the complete package at the existing location. Keep trust files and registrations.</li><li>Check that 0.5.0-alpha.1 is active and 0.4.0-alpha.1 is the previous slot.</li><li>Start a fresh session with Core 0.5.0-alpha.1 and the signed new build.</li></ol>
+
+</article>
     </div>
   </section>
 
@@ -109,6 +125,10 @@ const protectedLaunch = [
 </BaseLayout>
 
 <style>
+  .installed { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
+  .installed p { color: var(--ink-2); margin: 1rem 0; }
+  .installed img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 1rem; }
+  @media (max-width: 800px) { .installed { grid-template-columns: minmax(0, 1fr); } }
   .callout p { margin: 0; }
   .trouble-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; border-top: 1px solid var(--line); }
   .trouble { padding: 1.6rem 0; border-bottom: 1px solid var(--line); }

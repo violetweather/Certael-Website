@@ -20,15 +20,15 @@ export interface EngineGuide {
   notes: string[];
 }
 
-const coreTag = "v0.4.0-alpha.4";
+const coreTag = "v0.5.0-alpha.1";
 export const currentReleasePair = {
   core: {
     tag: coreTag,
     url: `https://github.com/violetweather/Certael/releases/tag/${coreTag}`,
   },
   agent: {
-    tag: "v0.4.0-alpha.1",
-    url: "https://github.com/violetweather/Certael-Agent/releases/tag/v0.4.0-alpha.1",
+    tag: "v0.5.0-alpha.1",
+    url: "https://github.com/violetweather/Certael-Agent/releases/tag/v0.5.0-alpha.1",
   },
 } as const;
 

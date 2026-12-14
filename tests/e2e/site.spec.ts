@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 const routes = [
   "", "core/", "agent/", "engines/", "engines/godot/", "engines/unity/", "engines/unreal/",
   "get-started/", "changelog/", "security/", "status/", "docs/", "docs/installation/",
-  "docs/console-auth0/", "docs/evidence-and-cases/", "docs/unreal-blueprints/",
+  "docs/platform-upgrade/", "docs/console-auth0/", "docs/evidence-and-cases/", "docs/unreal-blueprints/",
   "docs/typescript-server/", "docs/wasm-rules/", "docs/multi-region/",
 ];
 
@@ -59,7 +59,7 @@ test("documentation search filters guides and exposes an empty state", async ({ 
   await search.fill("nothing-matches-this-query");
   await expect(page.getByRole("heading", { name: "No matching guides" })).toBeVisible();
   await page.getByRole("button", { name: "Clear search" }).click();
-  await expect(page.getByText("15 guides shown")).toBeVisible();
+  await expect(page.getByText("16 guides shown")).toBeVisible();
 });
 
 test("mobile navigation and documentation index stay readable", async ({ page }) => {
@@ -86,6 +86,7 @@ test("changelog exposes every change category and both products", async ({ page 
   await expect(page.locator("#agent-releases")).toBeVisible();
   await expect(page.locator("#core-releases").getByRole("heading", { name: "v0.3.0-alpha.2" })).toBeVisible();
   await expect(page.locator("#agent-releases").getByRole("heading", { name: "v0.3.0-alpha.3" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "v0.5.0-alpha.1" })).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "v0.2.0-alpha.1" })).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "Implemented" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Fixes" }).first()).toBeVisible();
@@ -96,6 +97,9 @@ test("changelog exposes every change category and both products", async ({ page 
 
 test("Agent guide covers current Windows and launch-bundle recovery", async ({ page }) => {
   await page.goto("agent/");
+  const recovery = page.getByRole("img", { name: /Agent Recovery showing version 0.5.0-alpha.1/ });
+  await recovery.scrollIntoViewIfNeeded();
+  await expect.poll(() => recovery.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole("heading", { name: "Diagnose the actual boundary." })).toBeVisible();
   await expect(page.getByText(/PowerShell environment-clearing wrapper is no longer required/)).toBeVisible();
   await expect(page.getByText(/signed policy field 2, signed launch grant field 3/)).toBeVisible();
@@ -236,9 +240,9 @@ test("mobile guide code and copy controls stay inside the page", async ({ page }
     if (engine === "godot") {
       await expect(page.locator("#download")).toContainText("CERTAEL_GODOT_OK");
       await expect(page.locator("#download")).toContainText("4.7 archive");
-      const archive = "certael-godot-4.8-v0.4.0-alpha.4.zip";
+      const archive = "certael-godot-4.8-v0.5.0-alpha.1.zip";
       await expect(page.locator("#download code").first()).toHaveText(archive);
-      await expect(page.getByRole("link", { name: "Download for 4.8" })).toHaveAttribute("href", "https://github.com/violetweather/Certael/releases/download/v0.4.0-alpha.4/" + archive);
+      await expect(page.getByRole("link", { name: "Download for 4.8" })).toHaveAttribute("href", "https://github.com/violetweather/Certael/releases/download/v0.5.0-alpha.1/" + archive);
     }
   }
 });
@@ -280,4 +284,22 @@ test("manual theme switches the Cases screenshot along with the page", async ({ 
   const light = await page.locator(".theme-toggle").getAttribute("data-current") === "light";
   await page.locator(".theme-toggle").click();
   await expect.poll(() => capture.evaluate((img: HTMLImageElement) => img.currentSrc.includes("queue-light"))).toBe(!light);
+});
+
+test("direct upgrade covers both published starting versions and recovery", async ({ page }) => {
+  await page.goto("get-started/");
+  await page.getByRole("link", { name: "direct upgrade guide" }).click();
+  await expect(page).toHaveURL(/\/Certael-Website\/docs\/platform-upgrade\/$/);
+  const article = page.locator("article.docs-article");
+  await expect(article.locator("h1")).toHaveText("Upgrade to Certael 0.5.0-alpha.1");
+  for (const text of ["Core 0.4.0-alpha.4", "Agent 0.4.0-alpha.1", "026, 027 and 028",
+    "certael_schema_migrations", "previous 0.4.0-alpha.1", "Stop if an update is pending", "regular player", "swaps active and previous", "recover-update", "rollback-update", "certaelctl godot-content"]) {
+    await expect(article).toContainText(text);
+  }
+  await expect(article).not.toContainText(/0\.4\.0-alpha\.[25]|unpublished preview/);
+  await expect(article.getByRole("heading", { name: "Try the new integrity checks" })).toBeVisible();
+  await page.goto("agent/");
+  await page.getByRole("link", { name: "Agent 0.5.0-alpha.1 upgrade steps" }).click();
+  await expect(page).toHaveURL(/\/Certael-Website\/docs\/platform-upgrade\/#agent$/);
+  await expect(page.locator("article #agent")).toContainText("no pending version");
 });
