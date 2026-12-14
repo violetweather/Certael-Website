@@ -47,3 +47,7 @@ Avoid neon security-operation walls, alarm-heavy red dashboards, generic SaaS ca
 ## Accessibility & Inclusion
 
 Meet WCAG 2.2 AA. Support keyboard-only navigation, visible focus, 200% text zoom, reduced motion, high contrast, narrow mobile screens, and meaning that never depends on color alone.
+
+## Upgrade checks
+
+The [0.5.0-alpha.1 upgrade](README.md#updating-release-guides) starts at Core 0.4.0-alpha.4 and optional Agent 0.4.0-alpha.1. Show the direct sequence, expected version and recovery outcome. Release cards should only link to published artifacts.

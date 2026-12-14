@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.5.0-alpha.1] - 2026-12-14
+
+- Updated the release cards, engine downloads and setup instructions to the matching Core and Agent prereleases. Added separate migration notes for both products.
+
+- Clarified when to stop for pending Agent updates, how to test a shared installation as a player and how rollback swaps the two slots.
+
+- Added a direct upgrade guide from Core 0.4.0-alpha.4 and Agent 0.4.0-alpha.1 to 0.5.0-alpha.1. It covers backup, migrations, game packages, desktop activation and rollback.
+
 ## [0.4.0-alpha.4] - 2026-12-12
 
 - Replaced the Certael mark with the new seal: a gradient C with a check inside. The header, footer, favicon, and social preview image use it.

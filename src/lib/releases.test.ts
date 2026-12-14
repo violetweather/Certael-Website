@@ -11,6 +11,13 @@ describe("release selection", () => {
     expect(selected?.tag_name).toBe("v0.1.0-alpha.6");
   });
 
+  it("never substitutes a different release for a pinned download", () => {
+    const release = { tag_name: "v2", html_url: "new", published_at: "2026-12-14", draft: false, prerelease: true, assets: [] };
+    expect(selectRelease([release], "v1")).toBeUndefined();
+    expect(selectRelease([release, { ...release, tag_name: "v1" }], "v1")?.tag_name).toBe("v1");
+    expect(selectRelease([{ ...release, draft: true }], "v2")).toBeUndefined();
+  });
+
   it("returns undefined when only drafts exist", () => {
     expect(selectRelease([{ tag_name: "draft", html_url: "", published_at: "", draft: true, prerelease: true, assets: [] }])).toBeUndefined();
   });

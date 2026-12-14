@@ -27,3 +27,7 @@ Scope: public site, documentation directory, documentation articles, responsive 
 ## Residual note
 
 The homepage WebGL system map remains the largest client chunk. Reduced-motion users receive the static architecture and the documentation experience has no WebGL dependency. This is a performance-polish opportunity, not a release blocker.
+
+## Upgrade checks
+
+For the [0.5.0-alpha.1 guide](../README.md#updating-release-guides), verify the Get Started and Agent links at the project base path on desktop and mobile. Check code samples for overflow. This is a regression check separate from the original audit.
