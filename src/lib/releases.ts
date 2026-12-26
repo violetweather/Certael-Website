@@ -49,7 +49,7 @@ export const fallbackReleases: ReleaseInfo[] = [
   {
     product: "Core",
     ...currentReleasePair.core,
-    publishedAt: publishedVersion === "v1.0.0" ? "2026-12-26" : "2026-12-14",
+    publishedAt: "2026-12-26",
     prerelease: publishedVersion.includes("-"),
     assets: [],
     live: false,
@@ -57,7 +57,7 @@ export const fallbackReleases: ReleaseInfo[] = [
   {
     product: "Agent",
     ...currentReleasePair.agent,
-    publishedAt: publishedVersion === "v1.0.0" ? "2026-12-26" : "2026-12-14",
+    publishedAt: "2026-12-26",
     prerelease: publishedVersion.includes("-"),
     assets: [],
     live: false,

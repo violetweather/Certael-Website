@@ -80,6 +80,21 @@ test("mobile navigation and documentation index stay readable", async ({ page })
   await expect(index.getByRole("link", { name: "Unreal Blueprint integration" })).toBeVisible();
 });
 
+test("installation offers the verified Core and Agent pair", async ({ page }) => {
+  await page.goto("get-started/");
+  const setupGuide = page.getByRole("link", { name: "extract both layers of Setup 1.0.0" });
+  await expect(setupGuide).toHaveAttribute("href", /docs\/installation\/#extract-setup$/);
+  const cards = page.locator("#agent .release-card");
+  await expect(cards).toHaveCount(2);
+  for (const [name, repository] of [["Core", "Certael"], ["Agent", "Certael-Agent"]] as const) {
+    const card = cards.filter({ hasText: "Certael " + name });
+    await expect(card.locator(".release-tag")).toHaveText(publishedVersion);
+    await expect(card.getByRole("link", { name: "View release" })).toHaveAttribute(
+      "href", "https://github.com/violetweather/" + repository + "/releases/tag/" + publishedVersion,
+    );
+  }
+});
+
 test("changelog exposes every change category and both products", async ({ page }) => {
   await page.goto("changelog/");
   await expect(page.locator(".changelog-columns")).toBeVisible();
@@ -87,7 +102,7 @@ test("changelog exposes every change category and both products", async ({ page 
   await expect(page.locator("#agent-releases")).toBeVisible();
   await expect(page.locator("#core-releases").getByRole("heading", { name: "v0.3.0-alpha.2" })).toBeVisible();
   await expect(page.locator("#agent-releases").getByRole("heading", { name: "v0.3.0-alpha.3" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "v1.0.0", exact: true })).toHaveCount(publishedVersion === "v1.0.0" ? 2 : 0);
+  await expect(page.getByRole("heading", { name: "v1.0.0", exact: true })).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "v0.5.0-alpha.1" })).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "v0.2.0-alpha.1" })).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "Implemented" }).first()).toBeVisible();

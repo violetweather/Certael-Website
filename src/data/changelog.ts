@@ -15,9 +15,7 @@ export interface ChangelogEntry {
   migration: string[];
 }
 
-import { publishedVersion } from "./site";
-
-const releaseOne: ChangelogEntry[] = [
+export const changelog: ChangelogEntry[] = [
   {
     product: "Core",
     version: "v1.0.0",
@@ -43,11 +41,7 @@ const releaseOne: ChangelogEntry[] = [
     fixes: [],
     breaking: [],
     migration: ["Run the full installer at the existing prefix. Retain registration and update trust. Windows Authenticode, Apple Developer ID and notarization are absent. Three Linux accessibility dependency maintenance notices remain open."]
-  }
-];
-
-export const changelog: ChangelogEntry[] = [
-  ...(publishedVersion === "v1.0.0" ? releaseOne : []),
+  },
   {
     product: "Core",
     version: "v0.5.0-alpha.1",

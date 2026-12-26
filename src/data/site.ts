@@ -21,7 +21,7 @@ export interface EngineGuide {
 }
 
 // Advance only after both GitHub releases and their assets have been verified.
-export const publishedVersion: string = "v0.5.0-alpha.1";
+export const publishedVersion: string = "v1.0.0";
 const coreTag = publishedVersion;
 export const currentReleasePair = {
   core: {
