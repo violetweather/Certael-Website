@@ -92,6 +92,16 @@ export const docs: DocPage[] = [
         note: { kind: "warning", title: "One release set", body: "A checksum verifies bytes; the signed suite manifest also verifies compatibility and intended component identity." },
       },
       {
+        id: "extract-setup",
+        title: "Extract Certael Setup 1.0.0",
+        paragraphs: [
+          "Verify the download first. On Windows, extract the ZIP once and open Certael.Setup.exe if your policy permits.",
+          "On Linux and macOS, the 1.0.0 Setup download contains a second archive with the same name. Extract each layer into a separate empty directory. This applies only to Setup. Agent and engine packages have their own instructions.",
+          "Run this from your download folder. On a Mac, replace linux-x64 with osx-arm64 for Apple silicon or osx-x64 for Intel. Open the printed path only if your publisher policy permits it."
+        ],
+        code: [{ label: "Extract both layers", language: "bash", value: "(\n  set -eu\n  rid=linux-x64\n  file=\"certael-setup-$rid-v1.0.0.tar.gz\"\n  work=$(mktemp -d)\n  mkdir \"$work/outer\" \"$work/app\"\n  tar -xzf \"$file\" -C \"$work/outer\"\n  tar -xzf \"$work/outer/$file\" -C \"$work/app\"\n  test -x \"$work/app/Certael.Setup\"\n  printf 'Setup path: %s\\n' \"$work/app/Certael.Setup\"\n)" }],
+      },
+      {
         id: "lifecycle",
         title: "Lifecycle operations",
         bullets: [
@@ -147,6 +157,7 @@ export const docs: DocPage[] = [
         "id": "core",
         "title": "2. Update Core and check the database",
         "paragraphs": [
+          "For Setup 1.0.0 on Linux and macOS, extract both layers into separate folders. On Windows, use the ZIP. See the installation guide for commands.",
           "In Certael Setup, select Update and the existing install root. Inspect local changes first. For a standalone deployment, roll out one new API instance before the other services.",
           "The API journal stays at 028. The upgrade adds no automatic migrations. Verify the following query in the intended Core database. Expect 028, 027 and 026 in that order."
         ],
