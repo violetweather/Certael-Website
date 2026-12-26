@@ -22,7 +22,7 @@ export interface Messages {
     truthTitle: string; truthBody: string;
     truthHeaders: [string, string, string];
     truths: [string, string, string][];
-    releasesTitle: string; releasesBody: string;
+    releasesTitle: string; releasesBody: string; upgradeLabel: string;
     englishTitle: string; englishBody: string; englishCta: string;
     heroImageAlt: string; heroCaption: string; rulesImageAlt: string; factsLabel: string;
   };
@@ -48,7 +48,7 @@ const en: Messages = {
     tagline: "Open-source anti-cheat for multiplayer games.", documentation: "Documentation", install: "Install",
     securityBoundary: "Security boundary", changelog: "Changelog", coreGithub: "Core on GitHub",
     agentGithub: "Agent on GitHub",
-    finePrint: "Certael is pre-1.0. Client evidence never makes an untrusted machine authoritative.",
+    finePrint: "The server verifies each action. Client evidence alone cannot justify a ban.",
     product: "Product", source: "Source code",
   },
   home: {
@@ -78,7 +78,8 @@ const en: Messages = {
       ["Agent report valid", "The admitted Agent signed a fresh report chain", "The operating system is uncompromised"],
       ["Action accepted", "Server-owned rules approved and committed the mutation", "The client committed gameplay state"],
     ],
-    releasesTitle: "Download the alpha releases",
+    upgradeLabel: "Upgrade to Certael 1.0.0",
+    releasesTitle: "Download Core and Agent",
     releasesBody: "Download Core for your engine. Add Agent only for protected online modes that benefit from user-mode integrity evidence.",
     englishTitle: "Install guides and documentation",
     englishBody: "Downloads, install guides, and the technical documentation are in English.",
@@ -110,7 +111,7 @@ const es: Messages = {
     tagline: "La autoridad del servidor, reforzada.", documentation: "Documentación", install: "Instalar",
     securityBoundary: "Límite de seguridad", changelog: "Cambios", coreGithub: "Core en GitHub",
     agentGithub: "Agent en GitHub",
-    finePrint: "Certael es anterior a la versión 1.0. La evidencia del cliente nunca convierte en autoritativa a una máquina no confiable.",
+    finePrint: "El servidor verifica cada acción. Los datos del cliente por sí solos no justifican una expulsión.",
     product: "Producto", source: "Código fuente",
   },
   home: {
@@ -140,6 +141,7 @@ const es: Messages = {
       ["Informe del Agent válido", "El Agent admitido firmó una cadena de informes reciente", "Que el sistema operativo no esté comprometido"],
       ["Acción aceptada", "Las reglas del servidor aprobaron y confirmaron el cambio", "Que el cliente confirmara el estado del juego"],
     ],
+    upgradeLabel: "Actualizar a Certael 1.0.0",
     releasesTitle: "Empieza con una versión verificada.",
     releasesBody: "Descarga Core para tu motor. Añade el Agent solo en modos en línea protegidos que se beneficien de la evidencia de integridad en modo usuario.",
     englishTitle: "Guías de instalación y documentación",
@@ -183,7 +185,7 @@ const fr: Messages = {
     tagline: "L’autorité du serveur, renforcée.", documentation: "Documentation", install: "Installer",
     securityBoundary: "Périmètre de sécurité", changelog: "Nouveautés", coreGithub: "Core sur GitHub",
     agentGithub: "Agent sur GitHub",
-    finePrint: "Certael est en version antérieure à 1.0. Les données du client ne rendent jamais une machine non fiable faisant autorité.",
+    finePrint: "Le serveur vérifie chaque action. Les données du client ne suffisent pas à justifier un bannissement.",
     product: "Produit", source: "Code source",
   },
   home: {
@@ -213,6 +215,7 @@ const fr: Messages = {
       ["Rapport de l’Agent valide", "L’Agent admis a signé une chaîne de rapports récente", "Que le système d’exploitation soit intègre"],
       ["Action acceptée", "Les règles du serveur ont approuvé et validé la modification", "Que le client ait validé l’état du jeu"],
     ],
+    upgradeLabel: "Passer à Certael 1.0.0",
     releasesTitle: "Commencez avec une version vérifiée.",
     releasesBody: "Téléchargez Core pour votre moteur. N’ajoutez l’Agent que pour les modes en ligne protégés qui tirent parti des preuves d’intégrité en mode utilisateur.",
     englishTitle: "Guides d’installation et documentation",
@@ -256,7 +259,7 @@ const de: Messages = {
     tagline: "Serverautorität, verstärkt.", documentation: "Dokumentation", install: "Installieren",
     securityBoundary: "Sicherheitsgrenze", changelog: "Änderungen", coreGithub: "Core auf GitHub",
     agentGithub: "Agent auf GitHub",
-    finePrint: "Certael ist vor Version 1.0. Client-Hinweise machen eine nicht vertrauenswürdige Maschine niemals maßgeblich.",
+    finePrint: "Der Server prüft jede Aktion. Clientdaten allein rechtfertigen keine Sperre.",
     product: "Produkt", source: "Quellcode",
   },
   home: {
@@ -286,6 +289,7 @@ const de: Messages = {
       ["Agent-Bericht gültig", "Der zugelassene Agent hat eine aktuelle Berichtskette signiert", "Dass das Betriebssystem nicht kompromittiert ist"],
       ["Aktion akzeptiert", "Die Serverregeln haben die Änderung genehmigt und festgeschrieben", "Dass der Client den Spielzustand festgeschrieben hat"],
     ],
+    upgradeLabel: "Auf Certael 1.0.0 aktualisieren",
     releasesTitle: "Starte mit einem überprüften Release.",
     releasesBody: "Lade Core für deine Engine herunter. Ergänze den Agent nur für geschützte Online-Modi, die von Integritätshinweisen im Benutzermodus profitieren.",
     englishTitle: "Installationsanleitungen und Dokumentation",
@@ -329,7 +333,7 @@ const ptBr: Messages = {
     tagline: "A autoridade do servidor, reforçada.", documentation: "Documentação", install: "Instalar",
     securityBoundary: "Limite de segurança", changelog: "Novidades", coreGithub: "Core no GitHub",
     agentGithub: "Agent no GitHub",
-    finePrint: "O Certael está antes da versão 1.0. Evidências do cliente nunca tornam autoritativa uma máquina não confiável.",
+    finePrint: "O servidor verifica cada ação. Dados do cliente por si só não justificam um banimento.",
     product: "Produto", source: "Código-fonte",
   },
   home: {
@@ -359,6 +363,7 @@ const ptBr: Messages = {
       ["Relatório do Agent válido", "O Agent admitido assinou uma cadeia de relatórios recente", "Que o sistema operacional não esteja comprometido"],
       ["Ação aceita", "As regras do servidor aprovaram e confirmaram a mudança", "Que o cliente tenha confirmado o estado do jogo"],
     ],
+    upgradeLabel: "Atualizar para o Certael 1.0.0",
     releasesTitle: "Comece com uma versão verificada.",
     releasesBody: "Baixe o Core para sua engine. Adicione o Agent apenas em modos online protegidos que se beneficiam de evidências de integridade em modo usuário.",
     englishTitle: "Guias de instalação e documentação",
@@ -402,7 +407,7 @@ const it: Messages = {
     tagline: "L’autorità del server, rafforzata.", documentation: "Documentazione", install: "Installa",
     securityBoundary: "Perimetro di sicurezza", changelog: "Novità", coreGithub: "Core su GitHub",
     agentGithub: "Agent su GitHub",
-    finePrint: "Certael è in versione precedente alla 1.0. Le prove del client non rendono mai autorevole una macchina non attendibile.",
+    finePrint: "Il server verifica ogni azione. I dati del client da soli non giustificano un ban.",
     product: "Prodotto", source: "Codice sorgente",
   },
   home: {
@@ -432,6 +437,7 @@ const it: Messages = {
       ["Report dell’Agent valido", "L’Agent ammesso ha firmato una catena di report recente", "Che il sistema operativo non sia compromesso"],
       ["Azione accettata", "Le regole del server hanno approvato e salvato la modifica", "Che il client abbia salvato lo stato di gioco"],
     ],
+    upgradeLabel: "Passa a Certael 1.0.0",
     releasesTitle: "Inizia con una release verificata.",
     releasesBody: "Scarica Core per il tuo motore. Aggiungi l’Agent solo per le modalità online protette che beneficiano delle prove di integrità in modalità utente.",
     englishTitle: "Guide di installazione e documentazione",
@@ -475,7 +481,7 @@ const pl: Messages = {
     tagline: "Wzmocniona autorytatywność serwera.", documentation: "Dokumentacja", install: "Instaluj",
     securityBoundary: "Granica bezpieczeństwa", changelog: "Zmiany", coreGithub: "Core w serwisie GitHub",
     agentGithub: "Agent w serwisie GitHub",
-    finePrint: "Certael jest przed wersją 1.0. Dane z klienta nigdy nie czynią niezaufanej maszyny autorytatywną.",
+    finePrint: "Serwer sprawdza każdą akcję. Same dane z klienta nie uzasadniają blokady.",
     product: "Produkt", source: "Kod źródłowy",
   },
   home: {
@@ -505,6 +511,7 @@ const pl: Messages = {
       ["Prawidłowy raport Agenta", "Dopuszczony Agent podpisał świeży łańcuch raportów", "Że system operacyjny nie jest naruszony"],
       ["Akcja zaakceptowana", "Reguły serwera zatwierdziły i zapisały zmianę", "Że klient zapisał stan gry"],
     ],
+    upgradeLabel: "Przejdź na Certael 1.0.0",
     releasesTitle: "Zacznij od zweryfikowanego wydania.",
     releasesBody: "Pobierz Core dla swojego silnika. Dodaj Agenta tylko w chronionych trybach online, które korzystają z dowodów integralności z trybu użytkownika.",
     englishTitle: "Przewodniki instalacji i dokumentacja",
@@ -548,7 +555,7 @@ const ru: Messages = {
     tagline: "Авторитетность сервера, усиленная.", documentation: "Документация", install: "Установить",
     securityBoundary: "Граница безопасности", changelog: "Изменения", coreGithub: "Core на GitHub",
     agentGithub: "Agent на GitHub",
-    finePrint: "Certael ещё не достиг версии 1.0. Данные клиента никогда не делают недоверенную машину авторитетной.",
+    finePrint: "Сервер проверяет каждое действие. Одних данных клиента недостаточно для блокировки.",
     product: "Продукт", source: "Исходный код",
   },
   home: {
@@ -578,6 +585,7 @@ const ru: Messages = {
       ["Отчёт Agent действителен", "Допущенный Agent подписал свежую цепочку отчётов", "Что операционная система не скомпрометирована"],
       ["Действие принято", "Правила сервера одобрили и зафиксировали изменение", "Что клиент зафиксировал состояние игры"],
     ],
+    upgradeLabel: "Обновление до Certael 1.0.0",
     releasesTitle: "Начните с проверенного релиза.",
     releasesBody: "Скачайте Core для своего движка. Добавляйте Agent только в защищённых онлайн-режимах, где полезны свидетельства целостности из пользовательского режима.",
     englishTitle: "Руководства по установке и документация",

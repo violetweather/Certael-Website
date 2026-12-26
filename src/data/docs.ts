@@ -35,7 +35,7 @@ export const docs: DocPage[] = [
       {
         id: "authority",
         title: "The authority stays in your game server",
-        paragraphs: ["For Core 0.4.0-alpha.4, follow the direct upgrade guide to 0.5.0-alpha.1 before changing the game.",
+        paragraphs: ["For Core 0.5.0-alpha.1, follow the direct upgrade guide to 1.0.0 before changing the game.",
           "Certael verifies who may request a protected action, whether the request is fresh and correctly bound, and which signed policy applies. Your authoritative game callback still decides whether the action is legal against current server-owned state.",
           "A valid signature is possession proof, not proof that a client told the truth. Valuable mutations, rewards, inventory, and progression remain server decisions.",
         ],
@@ -77,7 +77,7 @@ export const docs: DocPage[] = [
       {
         id: "choose",
         title: "Choose the installer for your operating system",
-        paragraphs: ["If you already have Core 0.4.0-alpha.4, select Update and keep the existing install location. Use the 0.5.0-alpha.1 upgrade guide for database, game and Agent steps.", "Download the Certael Setup archive, signed suite manifest, release trust store, and checksum file from the same Core release. Do not mix assets from different tags."],
+        paragraphs: ["If you already have Core 0.5.0-alpha.1, select Update and keep the existing install location. Use the 1.0.0 upgrade guide for database, game and Agent steps.", "Download the Certael Setup archive, signed suite manifest, release trust store, and checksum file from the same Core release. Do not mix assets from different tags."],
         bullets: [
           "Windows x64: certael-setup-win-x64-<tag>.zip",
           "Linux x64: certael-setup-linux-x64-<tag>.tar.gz",
@@ -114,24 +114,24 @@ export const docs: DocPage[] = [
   {
     slug: "platform-upgrade",
     category: "Start",
-    title: "Upgrade to Certael 0.5.0-alpha.1",
-    summary: "Move from Core 0.4.0-alpha.4 and optional Agent 0.4.0-alpha.1 in one upgrade. Keep the previous installation ready for rollback.",
-    keywords: ["0.4.0-alpha.4", "0.4.0-alpha.1", "0.5.0-alpha.1", "upgrade", "migration", "agent", "rollback", "Godot"],
+    title: "Upgrade to Certael 1.0.0",
+    summary: "Move from Core 0.5.0-alpha.1 and optional Agent 0.5.0-alpha.1 in one upgrade. Keep the previous installation ready for rollback.",
+    keywords: ["Relay", "doctor", "Vault", "0.5.0-alpha.1", "1.0.0", "upgrade", "migration", "agent", "rollback", "Godot"],
     sections: [
       {
         "id": "choose",
         "title": "Choose the files for your installation",
         "paragraphs": [
-          "Upgrade directly from Core 0.4.0-alpha.4. If your game uses the desktop Agent, upgrade it from 0.4.0-alpha.1. Both target versions are 0.5.0-alpha.1. You can skip the Agent for Web, mobile and desktop modes that do not require it."
+          "Upgrade directly from Core 0.5.0-alpha.1. If your game uses the desktop Agent, upgrade it from 0.5.0-alpha.1. Both target versions are 1.0.0. You can skip the Agent for Web, mobile and desktop modes that do not require it."
         ],
         "bullets": [
-          "Select v0.5.0-alpha.1 on each relevant release page. Keep the Core and Agent downloads in separate folders. Verify each archive against its own checksums and provenance.",
+          "Select v1.0.0 on each relevant release page. Keep the Core and Agent downloads in separate folders. Verify each archive against its own checksums and provenance.",
           "Setup users need the signed suite manifest and trusted release keys. Standalone users need the server SDK and engine archive for their platform."
         ],
         "note": {
           "kind": "warning",
           "title": "Check the tag",
-          "body": "Agent filenames stay the same across versions. If a required 0.5.0-alpha.1 asset is missing, keep the current installation."
+          "body": "The Windows and macOS builds lack native publisher signatures and notarization. If required by policy, retain a compliant version. Agent filenames stay the same across versions. If a required 1.0.0 asset is missing, keep the current installation."
         }
       },
       {
@@ -148,7 +148,7 @@ export const docs: DocPage[] = [
         "title": "2. Update Core and check the database",
         "paragraphs": [
           "In Certael Setup, select Update and the existing install root. Inspect local changes first. For a standalone deployment, roll out one new API instance before the other services.",
-          "The API applies migrations 026, 027 and 028 on startup from the published schema at 025. Verify the following query in the intended Core database. Expect 028, 027 and 026 in that order."
+          "The API journal stays at 028. The upgrade adds no automatic migrations. Verify the following query in the intended Core database. Expect 028, 027 and 026 in that order."
         ],
         "code": [
           {
@@ -159,14 +159,14 @@ export const docs: DocPage[] = [
         ],
         "bullets": [
           "Check /livez and /readyz. Restart the workers and matching console. Compose needs CERTAEL_CLICKHOUSE_PASSWORD for the analytics account. Verify the projection after restarting.",
-          "If you use multi-region coordination, stop old coordinator writers, bind each client certificate to its studio and apply migration 003 in the separate control database."
+          "If you use multi-region coordination, stop old coordinator writers, bind each client certificate to its studio and confirm migration 003 in the separate control database."
         ]
       },
       {
         "id": "game",
         "title": "3. Replace the SDK and engine package",
         "bullets": [
-          "Upgrade the authoritative server SDK to 0.5.0-alpha.1. For Node, replace the JavaScript and native packages together. Python packages use 0.5.0a1.",
+          "Upgrade the authoritative server SDK to 1.0.0. For Node, replace the JavaScript and native packages together. Python packages use 1.0.0.",
           "Back up your generated bindings and game settings. Close the editor and replace the entire adapter. Godot 4.7 and 4.8 use one add-on. For Unity and Unreal, rebuild a player for the target platform.",
           "Export the game again, sign a new whole-build manifest and refresh affected registrations. Check the signed policy revision and expiry. Keep existing signing settings for the initial upgrade."
         ]
@@ -176,7 +176,7 @@ export const docs: DocPage[] = [
         "title": "4. Update the optional desktop Agent",
         "paragraphs": [
           "Close the game and Agent. Check status with the command for your platform below. Use your existing installation path. Stop if an update is pending. Skip installation if the target is already active.",
-          "With 0.4.0-alpha.1 active and no pending update, run the verified 0.5.0-alpha.1 installer at the original prefix. Preserve registrations, installation trust, update metadata and the previous version directory. The full installer activates the new slot. Repeat the status check as a regular player."
+          "With 0.5.0-alpha.1 active and no pending update, run the verified 1.0.0 installer at the original prefix. Preserve registrations, installation trust, update metadata and the previous version directory. The full installer activates the new slot. Repeat the status check as a regular player."
         ],
         "code": [
           {
@@ -193,8 +193,21 @@ export const docs: DocPage[] = [
         "note": {
           "kind": "note",
           "title": "Expected status",
-          "body": "Active 0.5.0-alpha.1, previous 0.4.0-alpha.1, no pending version. Confirm that the player account can run the launcher without administrator access."
+          "body": "Active 1.0.0, previous 0.5.0-alpha.1, no pending version. Confirm that the player account can run the launcher without administrator access."
         }
+      },
+      {
+        "id": "diagnostics",
+        "title": "Check the 1.0.0 installation",
+        "paragraphs": [
+          "Run certaelctl doctor to check an accepted action, an invalid signature and a replay. Add --root with your suite directory and --api with the HTTPS origin to verify the installed files and API readiness.",
+          "For protected desktop games, run the verified 1.0.0 Agent binary with doctor --install-root and your existing installation root. Add --registration-id with the game registration to inspect its inventory. Stop if any required check fails.",
+          "Use Relay to play a local match with two Godot clients. In your own game, test a valid reward, a duplicate and a rejected action. Compare rule changes with certaelctl rules compare before promoting them in the console."
+        ],
+        "bullets": [
+          "The shared reward ledger needs a separate game-owned migration. Vault Transit is optional. Keep existing signing settings for the first rollout.",
+          "Independent review, large-scale trials and full native player coverage remain open. Keep platform publisher checks enabled."
+        ]
       },
       {
         "id": "verify",
@@ -220,7 +233,7 @@ export const docs: DocPage[] = [
         title: "Recover without losing state",
         paragraphs: [
           "If a readiness or game check fails, keep traffic paused. Revert to the previous complete set of services, policies and adapters. Check the signed policy and confirm the previous slot is the intended, verified version. With the game closed, replace update-status with rollback-update in the Agent command above once. This swaps active and previous. Run update-status again before considering another switch.",
-          "If you return to 0.5 after a rollback on Linux or macOS, run recover-update as the owner with the same install root. Verify status as a player. See the return procedure in Agent docs/UPDATES.md.",
+          "Before returning to 1.0.0, verify that it occupies the previous slot. With no pending operation and an approved policy, swap slots once and verify status as a player.",
           "Restore into empty databases in isolation when an older build cannot read the new state. Reconcile any writes since the snapshot before reopening play.",
         ],
       },
@@ -237,7 +250,7 @@ export const docs: DocPage[] = [
       {
         id: "stack",
         title: "Start the development stack",
-        paragraphs: ["Only run these commands on empty volumes for a fresh 0.5.0-alpha.1 development checkout. Existing 0.4 installations must retain their credentials and use the upgrade guide. Store the ClickHouse and PostgreSQL credentials privately and reuse them for every restart. For an older release, follow the quickstart included with that version."],
+        paragraphs: ["Only run these commands on empty volumes for a fresh 1.0.0 development checkout. Existing 0.5 installations must retain their credentials and use the upgrade guide. Store the ClickHouse and PostgreSQL credentials privately and reuse them for every restart. For an older release, follow the quickstart included with that version."],
         code: [{ label: "Development stack", language: "bash", value: "export CERTAEL_CLICKHOUSE_PASSWORD=\"$(openssl rand -hex 24)\"\nexport CERTAEL_DEV_POSTGRES_PASSWORD=\"$(openssl rand -hex 24)\"\nexport CERTAEL_DEV_POSTGRES_CONNECTION_STRING=\"$(printf 'Host=postgres;Port=5432;Database=certael;Username=certael;%s=%s' 'Password' \"$CERTAEL_DEV_POSTGRES_PASSWORD\")\"\ndocker compose -f deploy/compose/docker-compose.yml up --build -d\ndocker compose -f deploy/compose/docker-compose.yml ps\ncurl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/livez\ncurl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/readyz" }],
       },
       {
@@ -379,7 +392,7 @@ export const docs: DocPage[] = [
       {
         id: "install",
         title: "Install Agent separately from the game",
-        paragraphs: ["Upgrade Agent 0.4.0-alpha.1 directly to 0.5.0-alpha.1. Preserve the installation update root separately from each game registration.", "Use the platform archive from the Agent release. The installer creates a stable launcher and versioned binary in protected system locations; do not copy Agent into each game directory."],
+        paragraphs: ["Upgrade Agent 0.5.0-alpha.1 directly to 1.0.0. Preserve the installation update root separately from each game registration.", "Use the platform archive from the Agent release. The installer creates a stable launcher and versioned binary in protected system locations; do not copy Agent into each game directory."],
       },
       {
         id: "branding",
@@ -456,7 +469,7 @@ export const docs: DocPage[] = [
       {
         id: "install",
         title: "Install the matching package set",
-        code: [{ label: "Node 22+ ESM", language: "bash", value: "pnpm add ./vendor/certael-server-0.5.0-alpha.1.tgz ./vendor/certael-server-linux-x64-0.5.0-alpha.1.tgz" }],
+        code: [{ label: "Node 22+ ESM", language: "bash", value: "pnpm add ./vendor/certael-server-1.0.0.tgz ./vendor/certael-server-linux-x64-1.0.0.tgz" }],
         paragraphs: ["Drain old sessions, then extract the TypeScript package and matching verifier from the native archive’s npm directory into vendor. This example uses Linux x64. Choose the matching native package for your server. Package versions participate in Core's compatibility manifest."],
       },
       {

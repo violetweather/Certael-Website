@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-26
+
+- Added the direct Core and Agent upgrade from 0.5.0-alpha.1, including installation diagnostics, unchanged schema journals, optional Vault signing and rollback.
+- Added 1.0.0 release limitations, gameplay examples and rule comparison guidance. All eight homepages link to the rollout instructions.
+- Kept download selection independent of the guide. Verify both published asset sets before changing the release pair.
+
 ## [0.5.0-alpha.1] - 2026-12-14
 
 - Updated the release cards, engine downloads and setup instructions to the matching Core and Agent prereleases. Added separate migration notes for both products.

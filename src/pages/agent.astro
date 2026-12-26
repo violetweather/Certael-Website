@@ -51,7 +51,7 @@ const protectedLaunch = [
   </section>
 
   <section class="section shell ruled" id="install">
-    <div class="split-heading reveal"><h2>One Agent per computer.</h2><p>For a new installation, use the matching {currentReleasePair.agent.tag} archive. For an existing installation, follow the <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/docs/platform-upgrade/#agent`}>Agent 0.5.0-alpha.1 upgrade steps</a>. The game does not copy Agent into its directory. The installer places a stable launcher and a versioned binary in protected system locations.</p></div>
+    <div class="split-heading reveal"><h2>One Agent per computer.</h2><p>For a new installation, use the matching {currentReleasePair.agent.tag} archive. For an existing installation, follow the <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/docs/platform-upgrade/#agent`}>Agent 1.0.0 upgrade steps</a>. The game does not copy Agent into its directory. The installer places a stable launcher and a versioned binary in protected system locations.</p></div>
     <div class="prose-grid">
       <article class="prose-card reveal"><p class="card-label"><Icon name="WindowsLogo" size={15} />Windows 11 x64</p><h3>Elevated PowerShell</h3><ol><li>Extract <code>certael-agent-windows-x86_64.zip</code>.</li><li>Open PowerShell as Administrator in the extracted folder.</li><li>Run the included installer.</li></ol>
         <CodeTabs label="Windows Agent installation commands" tabs={[{ label: "PowerShell, as Administrator", code: windowsInstall, language: "powershell" }]} />
@@ -66,7 +66,7 @@ const protectedLaunch = [
   <section class="section shell ruled installed" id="verify">
     <div>
       <h2>Check the installed version.</h2>
-      <p>Open Certael Agent and select <strong>Recovery</strong>. After upgrading from 0.4.0-alpha.1, the active version should be 0.5.0-alpha.1 and the previous version should still be available.</p>
+      <p>Open Certael Agent and select <strong>Recovery</strong>. The screenshot shows the previous release. After upgrading from 0.5.0-alpha.1, the active version should be 1.0.0 and the previous version should still be available.</p>
       <p>If an update is pending, resolve it before running the installer again. Close your games before repair or rollback.</p>
       <a class="text-link" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/docs/platform-upgrade/#agent`}>Verify the upgrade and review rollback steps<Icon name="ArrowRight" size={16} /></a>
     </div>
@@ -89,7 +89,7 @@ const protectedLaunch = [
     <CodeTabs label="Protected game launch command" tabs={[{ label: "Protected launch", code: protectedLaunch, language: "sh" }]} />
     <div class="prose-grid">
       <article class="prose-card reveal"><h3>Server prerequisites</h3><ul class="check-list"><li>Core {currentReleasePair.core.tag}</li><li>A registered signed whole-build manifest</li><li>A tenant-bound signed Agent policy</li><li>A fresh, short-lived launch grant</li><li>Heartbeat, report, and signed revocation handling</li></ul></article>
-      <article class="prose-card reveal"><h3>From Agent 0.4.0-alpha.1 to 0.5.0-alpha.1</h3><ol><li>Close the game and Agent. Record the current active slot.</li><li>Verify the target tag and archive. The filename stays the same.</li><li>Install the complete package at the existing location. Keep trust files and registrations.</li><li>Check that 0.5.0-alpha.1 is active and 0.4.0-alpha.1 is the previous slot.</li><li>Start a fresh session with Core 0.5.0-alpha.1 and the signed new build.</li></ol>
+      <article class="prose-card reveal"><h3>From Agent 0.5.0-alpha.1 to 1.0.0</h3><ol><li>Close the game and Agent. Record the current active slot.</li><li>Verify the target tag and archive. The filename stays the same.</li><li>Install the complete package at the existing location. Keep trust files and registrations.</li><li>Check that 1.0.0 is active and 0.5.0-alpha.1 is the previous slot.</li><li>Start a fresh session with Core 1.0.0 and the signed new build.</li></ol>
 
 </article>
     </div>

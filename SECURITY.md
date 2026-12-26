@@ -1,6 +1,6 @@
 # Website security
 
-For a broken [0.5.0-alpha.1 upgrade link](README.md#updating-release-guides),
+For a broken [1.0.0 upgrade link](README.md#updating-release-guides),
 record the public page, component, expected tag and actual destination.
 Check Core and Agent release pages independently before changing downloads.
 

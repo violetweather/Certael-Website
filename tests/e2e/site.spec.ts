@@ -1,3 +1,4 @@
+import { publishedVersion } from "../../src/data/site";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -86,6 +87,7 @@ test("changelog exposes every change category and both products", async ({ page 
   await expect(page.locator("#agent-releases")).toBeVisible();
   await expect(page.locator("#core-releases").getByRole("heading", { name: "v0.3.0-alpha.2" })).toBeVisible();
   await expect(page.locator("#agent-releases").getByRole("heading", { name: "v0.3.0-alpha.3" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "v1.0.0", exact: true })).toHaveCount(publishedVersion === "v1.0.0" ? 2 : 0);
   await expect(page.getByRole("heading", { name: "v0.5.0-alpha.1" })).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "v0.2.0-alpha.1" })).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "Implemented" }).first()).toBeVisible();
@@ -240,9 +242,9 @@ test("mobile guide code and copy controls stay inside the page", async ({ page }
     if (engine === "godot") {
       await expect(page.locator("#download")).toContainText("CERTAEL_GODOT_OK");
       await expect(page.locator("#download")).toContainText("4.7 archive");
-      const archive = "certael-godot-4.8-v0.5.0-alpha.1.zip";
+      const archive = `certael-godot-4.8-${publishedVersion}.zip`;
       await expect(page.locator("#download code").first()).toHaveText(archive);
-      await expect(page.getByRole("link", { name: "Download for 4.8" })).toHaveAttribute("href", "https://github.com/violetweather/Certael/releases/download/v0.5.0-alpha.1/" + archive);
+      await expect(page.getByRole("link", { name: "Download for 4.8" })).toHaveAttribute("href", `https://github.com/violetweather/Certael/releases/download/${publishedVersion}/${archive}`);
     }
   }
 });
@@ -291,15 +293,15 @@ test("direct upgrade covers both published starting versions and recovery", asyn
   await page.getByRole("link", { name: "direct upgrade guide" }).click();
   await expect(page).toHaveURL(/\/Certael-Website\/docs\/platform-upgrade\/$/);
   const article = page.locator("article.docs-article");
-  await expect(article.locator("h1")).toHaveText("Upgrade to Certael 0.5.0-alpha.1");
-  for (const text of ["Core 0.4.0-alpha.4", "Agent 0.4.0-alpha.1", "026, 027 and 028",
-    "certael_schema_migrations", "previous 0.4.0-alpha.1", "Stop if an update is pending", "regular player", "swaps active and previous", "recover-update", "rollback-update", "certaelctl godot-content"]) {
+  await expect(article.locator("h1")).toHaveText("Upgrade to Certael 1.0.0");
+  for (const text of ["Core 0.5.0-alpha.1", "Agent 0.5.0-alpha.1", "journal stays at 028",
+    "certael_schema_migrations", "previous 0.5.0-alpha.1", "Stop if an update is pending", "regular player", "swaps active and previous", "certaelctl doctor", "rollback-update", "certaelctl godot-content"]) {
     await expect(article).toContainText(text);
   }
   await expect(article).not.toContainText(/0\.4\.0-alpha\.[25]|unpublished preview/);
   await expect(article.getByRole("heading", { name: "Try the new integrity checks" })).toBeVisible();
   await page.goto("agent/");
-  await page.getByRole("link", { name: "Agent 0.5.0-alpha.1 upgrade steps" }).click();
+  await page.getByRole("link", { name: "Agent 1.0.0 upgrade steps" }).click();
   await expect(page).toHaveURL(/\/Certael-Website\/docs\/platform-upgrade\/#agent$/);
   await expect(page.locator("article #agent")).toContainText("no pending version");
 });
