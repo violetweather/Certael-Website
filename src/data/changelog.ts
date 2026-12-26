@@ -15,7 +15,39 @@ export interface ChangelogEntry {
   migration: string[];
 }
 
+import { publishedVersion } from "./site";
+
+const releaseOne: ChangelogEntry[] = [
+  {
+    product: "Core",
+    version: "v1.0.0",
+    date: "2026-12-26",
+    availability: "published",
+    summary: "Play a protected match, verify the installation and test rules before rollout.",
+    releaseUrl: "https://github.com/violetweather/Certael/releases/tag/v1.0.0",
+    compareUrl: "https://github.com/violetweather/Certael/compare/v0.5.0-alpha.1...v1.0.0",
+    implemented: ["Two-player Relay projects, bounded hit rewind and single-use reward claims.", "Rule comparisons, installation diagnostics, optional Vault Transit and a database failover drill."],
+    fixes: ["Rejected actions now roll back tentative mutations before recording the decision. Updated Wasmtime and YamlDotNet."],
+    breaking: [],
+    migration: ["From 0.5.0-alpha.1 keep schema 028, separate coordinator 003 and protocol v1. Replace the full game package and sign the new export. Native platform validation and independent review remain open."]
+  },
+  {
+    product: "Agent",
+    version: "v1.0.0",
+    date: "2026-12-26",
+    availability: "published",
+    summary: "Inspect the active and previous slots, pending updates and registered game files with doctor.",
+    releaseUrl: "https://github.com/violetweather/Certael-Agent/releases/tag/v1.0.0",
+    compareUrl: "https://github.com/violetweather/Certael-Agent/compare/v0.5.0-alpha.1...v1.0.0",
+    implemented: ["Read-only diagnostics, offline root assembly and a signed update and rollback rehearsal."],
+    fixes: [],
+    breaking: [],
+    migration: ["Run the full installer at the existing prefix. Retain registration and update trust. Windows Authenticode, Apple Developer ID and notarization are absent. Three Linux accessibility dependency maintenance notices remain open."]
+  }
+];
+
 export const changelog: ChangelogEntry[] = [
+  ...(publishedVersion === "v1.0.0" ? releaseOne : []),
   {
     product: "Core",
     version: "v0.5.0-alpha.1",

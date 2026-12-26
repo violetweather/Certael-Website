@@ -1,4 +1,4 @@
-import { currentReleasePair, engines } from "../data/site";
+import { currentReleasePair, engines, publishedVersion } from "../data/site";
 
 export interface ReleaseInfo {
   product: "Core" | "Agent";
@@ -49,16 +49,16 @@ export const fallbackReleases: ReleaseInfo[] = [
   {
     product: "Core",
     ...currentReleasePair.core,
-    publishedAt: "2026-12-14",
-    prerelease: true,
+    publishedAt: publishedVersion === "v1.0.0" ? "2026-12-26" : "2026-12-14",
+    prerelease: publishedVersion.includes("-"),
     assets: [],
     live: false,
   },
   {
     product: "Agent",
     ...currentReleasePair.agent,
-    publishedAt: "2026-12-14",
-    prerelease: true,
+    publishedAt: publishedVersion === "v1.0.0" ? "2026-12-26" : "2026-12-14",
+    prerelease: publishedVersion.includes("-"),
     assets: [],
     live: false,
   },
@@ -84,6 +84,7 @@ async function fetchRelease(product: "Core" | "Agent", repository: string): Prom
   const target = product === "Core" ? currentReleasePair.core.tag : currentReleasePair.agent.tag;
   const release = selectRelease((await response.json()) as GitHubRelease[], target);
   if (!release) throw new Error(`No published release found for ${repository}`);
+  if (release.prerelease !== target.includes("-")) throw new Error("Unexpected GitHub release channel");
   const missing = missingReleaseAssets(product, release.assets.map((asset) => asset.name));
   if (product === "Core") {
     for (const file of [`certael-godot-4.7-${target}.zip`, `certael-suite-${target}.signed.json`, `certael-server-sdks-${target}.tar.gz`]) {

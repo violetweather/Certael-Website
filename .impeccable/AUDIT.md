@@ -30,4 +30,4 @@ The homepage WebGL system map remains the largest client chunk. Reduced-motion u
 
 ## Upgrade checks
 
-For the [0.5.0-alpha.1 guide](../README.md#updating-release-guides), verify the Get Started and Agent links at the project base path on desktop and mobile. Check code samples for overflow. This is a regression check separate from the original audit.
+For the [1.0.0 guide](../README.md#updating-release-guides), verify the Get Started and Agent links at the project base path on desktop and mobile. Check code samples for overflow. This is a regression check separate from the original audit.

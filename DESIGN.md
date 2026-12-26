@@ -136,4 +136,4 @@ The built-in image generator created `src/assets/portal.png` with the following 
 
 ## Upgrade checks
 
-Keep the 0.5.0-alpha.1 upgrade path distinct from new-install commands. In narrow layouts retain visible version labels, keyboard focus and a readable route back to the recovery section.
+Keep the 1.0.0 upgrade path distinct from new-install commands. In narrow layouts retain visible version labels, keyboard focus and a readable route back to the recovery section.

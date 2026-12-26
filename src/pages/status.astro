@@ -10,9 +10,9 @@ const count = (status: string) => {
 };
 ---
 
-<BaseLayout title="Certael project status | Pre-1.0 evidence" description="See which Certael capabilities are available, in progress, or not yet independently verified.">
+<BaseLayout title="Certael project status | 1.0.0 verification" description="See which Certael capabilities are available, in progress, or not yet independently verified.">
   <PageHero eyebrow="Project status" icon="ListChecks" lead="What’s ready" accent="for testing?"
-    lede="Certael is in alpha. Check what’s available, what’s in progress and what still needs independent verification.">
+    lede="See which Certael 1.0.0 features have passed local tests and where independent verification is still needed.">
     <a class="button primary" href="https://github.com/violetweather/Certael/blob/main/docs/acceptance-status.md">Full acceptance record<Icon name="ArrowUpRight" size={15} /></a>
     <ul class="hero-facts" slot="aside">
       <li><span>Available</span><span class="status available">{count("available")}</span></li>
@@ -33,12 +33,12 @@ const count = (status: string) => {
   </section>
 
   <section class="section shell ruled">
-    <div class="split-heading reveal"><h2>What remains.</h2><p>The current alpha is meaningful security engineering, not a universal cheat detector or completed production certification.</p></div>
+    <div class="split-heading reveal"><h2>What remains.</h2><p>The 1.0.0 version number describes the software release. Each game still needs its own integration checks and rollout decision.</p></div>
     <div class="prose-grid">
-      <article class="prose-card reveal"><h3>Reference integrations</h3><p>Executable Godot, Unity, and Unreal reference games must reject the complete adversarial suite against equivalent server implementations across the certified platform matrix.</p></article>
-      <article class="prose-card reveal"><h3>Operational resilience</h3><p>Multi-replica PostgreSQL and Redis failover, recovery, chaos, and tenant-isolation results must demonstrate no double grants.</p></article>
+      <article class="prose-card reveal"><h3>Reference integrations</h3><p>Relay passed protected two-player trials in Godot 4.7 and 4.8 on Linux. The Unity adapter played a full match in a test host. Unity IL2CPP, Unreal Blueprint and real-device coverage remain open.</p></article>
+      <article class="prose-card reveal"><h3>Operational resilience</h3><p>A local PostgreSQL and Redis failover trial preserved committed results, single-use tickets, revocations and replay history. Production recovery still needs rehearsals.</p></article>
       <article class="prose-card reveal"><h3>Scale and usability</h3><p>The 100,000-session, 24-hour soak, latency, and external under-30-minute integration targets remain evidence gates.</p></article>
-      <article class="prose-card reveal"><h3>Signing and independent review</h3><p>Windows Authenticode, macOS Developer ID and notarization, protocol, cryptography, backend isolation, adapters, release pipeline, privacy, and documentation require production evidence and external audit.</p></article>
+      <article class="prose-card reveal"><h3>Signing and independent review</h3><p>Windows Authenticode, Apple Developer ID and notarization are absent. Three Linux accessibility dependencies carry maintenance warnings. Independent security and privacy review and production key custody remain open.</p></article>
     </div>
   </section>
 </BaseLayout>

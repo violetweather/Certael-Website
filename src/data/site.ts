@@ -20,15 +20,17 @@ export interface EngineGuide {
   notes: string[];
 }
 
-const coreTag = "v0.5.0-alpha.1";
+// Advance only after both GitHub releases and their assets have been verified.
+export const publishedVersion: string = "v0.5.0-alpha.1";
+const coreTag = publishedVersion;
 export const currentReleasePair = {
   core: {
     tag: coreTag,
     url: `https://github.com/violetweather/Certael/releases/tag/${coreTag}`,
   },
   agent: {
-    tag: "v0.5.0-alpha.1",
-    url: "https://github.com/violetweather/Certael-Agent/releases/tag/v0.5.0-alpha.1",
+    tag: publishedVersion,
+    url: `https://github.com/violetweather/Certael-Agent/releases/tag/${publishedVersion}`,
   },
 } as const;
 

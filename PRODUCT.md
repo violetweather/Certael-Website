@@ -50,4 +50,4 @@ Meet WCAG 2.2 AA. Support keyboard-only navigation, visible focus, 200% text zoo
 
 ## Upgrade checks
 
-The [0.5.0-alpha.1 upgrade](README.md#updating-release-guides) starts at Core 0.4.0-alpha.4 and optional Agent 0.4.0-alpha.1. Show the direct sequence, expected version and recovery outcome. Release cards should only link to published artifacts.
+The [1.0.0 upgrade](README.md#updating-release-guides) starts at Core 0.5.0-alpha.1 and optional Agent 0.5.0-alpha.1. Show the direct sequence, expected version and recovery outcome. Release cards should only link to published artifacts.
